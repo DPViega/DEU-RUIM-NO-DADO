@@ -53,7 +53,7 @@ function Stage({ room, st }: { room: Created; st: PublicRoomState }) {
   const winner = st.answers.find((a) => a.id === st.winnerId);
 
   return (
-    <main className="h-dvh overflow-hidden grid grid-rows-[auto_1fr] gap-[2vh] p-[2.5vw] text-[clamp(16px,1.4vw,40px)]">
+    <main className="h-dvh overflow-hidden grid grid-rows-[auto_1fr] gap-[2vh] p-[2.5vw] text-[clamp(16px,1.4vw,80px)]">
       <header className="flex items-center justify-between">
         <h1 className="display text-[2em] text-orange">Deu ruim no dado!</h1>
         <div className="flex items-center gap-6">
@@ -111,7 +111,7 @@ function Stage({ room, st }: { room: Created; st: PublicRoomState }) {
               )
             )}
           </section>
-          <footer className="flex flex-wrap gap-4 opacity-90" aria-label="Placar">
+          <footer className="flex flex-wrap gap-[1em] opacity-90" aria-label="Placar">
             {st.players.map((p) => (
               <span key={p.id} className={p.connected ? '' : 'opacity-40'}>{p.name} <b className="text-orange">{p.score}</b></span>
             ))}

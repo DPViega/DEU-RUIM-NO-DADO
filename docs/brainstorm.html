@@ -57,7 +57,7 @@ img.ref{width:100%;border-radius:2mm;border:1px solid var(--line);display:block}
 <div><div class="k">Projeto</div>Jogo de festa autoral</div>
 <div><div class="k">Plataforma</div>TV + celulares (web)</div>
 <div><div class="k">Data</div>16/12/2026</div>
-<div><div class="k">Status</div>Brainstorm aprovado · fatia em execução</div>
+<div><div class="k">Status</div>Fatia pronta · decisões da fase 1 fechadas</div>
 </div>
 </div>
 
@@ -75,6 +75,7 @@ img.ref{width:100%;border-radius:2mm;border:1px solid var(--line);display:block}
 <div>Eventos d100<span>07</span></div><div>Fases e portão<span>14</span></div>
 <div>Ideias novas<span>08</span></div><div>Plano da fatia vertical<span>15</span></div>
 <div>Sala e troca de TV<span>09</span></div><div>Pendências e próximos passos<span>16</span></div>
+<div>Decisão fechada: plataforma<span>17</span></div><div>Decisões fechadas: missões e cenas<span>18</span></div>
 </div>
 <h3>Como ler as marcas de confiança</h3>
 <p><span class="tag ok">certeza</span> evidência sólida &nbsp; <span class="tag pv">provável</span> inferência forte &nbsp; <span class="tag sp">suposição</span> falta informação &nbsp; <span class="tag mine">decisão do plano</span> escolha nossa, revisável</p>
@@ -320,6 +321,7 @@ img.ref{width:100%;border-radius:2mm;border:1px solid var(--line);display:block}
 <h2>Fastify, <em>não Next</em></h2>
 <table>
 <tr><th>Peça</th><th>Escolha</th><th>Pra que serve</th><th>Alternativa descartada</th></tr>
+<tr><td>Plataforma</td><td>Web no navegador</td><td>TV e celular sem instalar nada</td><td>App em loja; Tauri só com gatilho (p. 17)</td></tr>
 <tr><td>Linguagem</td><td>TypeScript</td><td>Tipos de carta, estado e eventos compartilhados</td><td>JS: erro de formato só no meio da partida</td></tr>
 <tr><td>Front</td><td>Vite + React + Tailwind</td><td>SPA <code>/host</code>, <code>/play</code>, <code>/gm</code></td><td>Next.js: SSR não ajuda jogo</td></tr>
 <tr><td>Cena</td><td>Camadas PNG + CSS/canvas</td><td>Efeitos por camada</td><td>Phaser: peso morto no MVP</td></tr>
@@ -378,15 +380,15 @@ img.ref{width:100%;border-radius:2mm;border:1px solid var(--line);display:block}
 <table>
 <tr><th>Fase</th><th>Entrega</th><th>Esforço</th></tr>
 <tr><td>0 · fatia</td><td>1 turno completo, arte provisória: entrar → escrever → votar → d20 → camada muda</td><td>M</td></tr>
-<tr><td>0b</td><td>Arte final da ponte + camadas, 20 cartas + 6 complicações, 4 heróis</td><td>G</td></tr>
-<tr><td>1</td><td>Quest de 8 turnos, reconexão, troca de TV (C), anti-troll, sons, turno final, turno em equipe, 2º lugar, dados do pôster</td><td>G</td></tr>
-<tr><td>2</td><td>Playtest 4–6 amigos × 3 sessões; pôster final; objetivos secretos</td><td>M</td></tr>
+<tr><td>0b</td><td>Arte final da ponte em camadas PNG (PixelLab + limpeza), 20 cartas + 6 complicações, 4 heróis</td><td>G</td></tr>
+<tr><td>1</td><td>1 missão completa (dados) com desvios, curta 8 / longa 12, 5 corações, voto de missão no lobby, reconexão, troca de TV (C), anti-troll, sons, turno final, turno em equipe, 2º lugar, dados do pôster, tela cheia + Wake Lock</td><td>G</td></tr>
+<tr><td>2</td><td>Playtest 4–6 amigos × 3 sessões; pôster final; objetivos secretos; PWA do host; mais missões nos mesmos locais</td><td>M</td></tr>
 <tr><td>3</td><td>IA local + Piper TTS, só se a fase 2 bater as metas</td><td>M</td></tr>
-<tr><td>4</td><td>Cenas 2–4, +20 cartas, +2 heróis, modo Stream, Redis</td><td>G</td></tr>
+<tr><td>4</td><td>Novos locais e missões, +20 cartas, +2 heróis, modo Stream, Redis</td><td>G</td></tr>
 </table>
 <h3>Portão da fatia vertical</h3>
 <div class="grid g2">
-<div class="c t"><div class="k">Passa se</div><ul><li>TV e celulares nunca dessincronizam</li><li>clique até a TV &lt; 300 ms no Wi-Fi de casa</li><li>tempo morto mediano &lt; 10 s</li><li>grupo pede outro turno sozinho</li></ul></div>
+<div class="c t"><div class="k">Passa se</div><ul><li>TV e celulares nunca dessincronizam</li><li>clique até a TV &lt; 300 ms no Wi-Fi de casa</li><li>tempo morto mediano &lt; 10 s</li><li>grupo pede outro turno sozinho</li><li>carta usada em 2 de 3 turnos</li><li>TV ok em 720p, 1080p, 4K e num navegador de TV de verdade</li></ul></div>
 <div class="c r"><div class="k">Não passou</div>Anotar o motivo e ajustar o loop antes de gastar o esforço G em arte.</div>
 </div>
 <h3>Métricas de playtest</h3>
@@ -438,18 +440,91 @@ img.ref{width:100%;border-radius:2mm;border:1px solid var(--line);display:block}
 <tr><td>Staycloud: CPU, RAM, disco, GPU</td><td>Decide se a IA local é viável</td></tr>
 <tr><td>Busca de marca "DEU RUIM NO DADO!" (INPI)</td><td>Expressão popular; pode não ser registrável sozinha <span class="tag pv">provável</span></td></tr>
 <tr><td>Versão em inglês</td><td>Depois do MVP</td></tr>
-<tr><td>Mockups: lobby, nova TV, roleta, turno em equipe, pôster</td><td>Telas sem referência aprovada</td></tr>
+<tr><td>Perda de coração por resultado; voto de missão com só 1 pronta</td><td>Define se a missão longa é jogável (p. 18)</td></tr>
+<tr><td>Teste em navegador de TV de verdade</td><td>Smart TV costuma ter navegador antigo; decide se app Android TV entra</td></tr>
 <tr><td>Checklist de segurança 40 itens</td><td>Antes do 1º deploy público; LGPD: só apelido, sala apagada ao fim</td></tr>
 <tr><td>Licença de fontes pixel e sons</td><td>OFL / CC0 registrados</td></tr>
 </table>
 <h3>Próximos passos</h3>
 <div class="grid g3">
-<div class="c o"><div class="k">01 · agora</div>Executar a fatia vertical (Tasks 1–8) com revisões após 5 e 6.</div>
-<div class="c"><div class="k">02 · portão</div>3 turnos com pessoas reais em rede local.</div>
-<div class="c"><div class="k">03 · depois</div>Mockups que faltam e plano da fase 0b + 1.</div>
+<div class="c o"><div class="k">01 · agora</div>Portão: 3 turnos com pessoas reais (<code>docs/PLAYTEST.md</code>) e teste em navegador de TV.</div>
+<div class="c"><div class="k">02 · passou</div>Plano da fase 0b (ponte em camadas) + fase 1 (1 missão completa).</div>
+<div class="c"><div class="k">03 · depois</div>PWA do host, mais missões nos mesmos locais, IA mestre.</div>
 </div>
 <div class="quote">Você escreve. O grupo vota. O dado estraga tudo.</div>
 <div class="ft"><span>Deu ruim no dado · brainstorm</span><span>16</span></div>
+</div>
+
+<!-- 17 PLATAFORMA -->
+<div class="pg">
+<div class="hd"><b>DEU RUIM <i>NO DADO!</i></b><span>Decisão fechada</span></div>
+<div class="k"><span>16</span>Fechada em 16/12/2026, antes da fase 1</div>
+<h2>Web primeiro,<br><em>app só com gatilho</em></h2>
+<p class="lead">Amigo chega, escaneia, joga em 10 segundos. Sem instalar, sem conta, sem loja. Essa é a vantagem do formato festa, e qualquer instalação mata ela.</p>
+<table>
+<tr><th>Onde</th><th>Como roda</th></tr>
+<tr><td>Servidor</td><td>Staycloud com domínio próprio. Continua sendo a fonte da verdade; nenhum wrapper muda isso.</td></tr>
+<tr><td>TV</td><td>Navegador da TV, PC ou notebook no HDMI, Fire Stick ou Android TV, em tela cheia.</td></tr>
+<tr><td>Celulares</td><td>QR code e navegador. Sem instalar, sem conta.</td></tr>
+<tr><td>Host (depois)</td><td>PWA: ícone "adicionar à tela inicial", mesmo código web.</td></tr>
+</table>
+<h3>Gatilhos para sair da web</h3>
+<div class="grid g3">
+<div class="c"><div class="k">Tauri (preferido) ou Electron</div>Só embrulha a tela do host no PC; celular, TV e servidor seguem web. Entra se: vender na Steam, precisar de offline ou servidor local, ou navegador de TV ruim no teste real. Sem reescrever.</div>
+<div class="c"><div class="k">App Android TV</div>Só se o navegador das TVs se mostrar ruim no teste real.</div>
+<div class="c r"><div class="k">App de celular em loja</div>Quase nunca. O atrito de instalação mata a festa.</div>
+</div>
+<h3>Consequências para o código de agora</h3>
+<ul>
+<li><b>Só web padrão:</b> Fullscreen API, Screen Wake Lock (TV não apagar), Web Audio. Nada de API nativa.</li>
+<li><b>Testar a TV em 720p, 1080p e 4K</b> (já no teste automático) e <b>num navegador de TV de verdade</b> antes da fase 1.</li>
+</ul>
+<h3>Limites dessas APIs que mudam o plano</h3>
+<table>
+<tr><th>API</th><th>Limite</th></tr>
+<tr><td>Wake Lock</td><td>Só funciona em HTTPS ou localhost <span class="tag ok">certeza</span>. No playtest em rede local por <code>http://192.168…</code> ele não liga: deixe a TV/PC sem descanso de tela. Em produção, o domínio com HTTPS resolve.</td></tr>
+<tr><td>Tela cheia e áudio</td><td>Navegador só libera depois de um toque ou clique <span class="tag ok">certeza</span>. A TV precisa de um botão "Começar" no lobby que liga tela cheia, som e Wake Lock de uma vez.</td></tr>
+<tr><td>Navegador de smart TV</td><td>Costuma rodar motor antigo e lento <span class="tag pv">provável</span>. Por isso o teste em TV real é critério do portão, não detalhe.</td></tr>
+</table>
+<div class="ft"><span>Deu ruim no dado · brainstorm</span><span>17</span></div>
+</div>
+
+<!-- 18 MISSÕES E CENAS -->
+<div class="pg">
+<div class="hd"><b>DEU RUIM <i>NO DADO!</i></b><span>Decisões fechadas</span></div>
+<div class="k"><span>17</span>Fechadas em 16/12/2026, antes da fase 1</div>
+<h2>Missões, cenas e <em>conflitos</em></h2>
+<div class="grid g2">
+<div class="c o"><div class="k">Missões são o motor de conteúdo</div>
+<ul>
+<li>No lobby, o grupo vota 1 missão entre 3 na TV.</li>
+<li>Missão é arquivo de dados: objetivo, turnos, sequência de cenas, NPCs, situações, desvios e final.</li>
+<li><b>Desvio é o coração:</b> falha ou ideia absurda leva a uma cena lateral e volta ao objetivo com as consequências no estado.</li>
+<li>Locais reutilizáveis (ponte, taverna, caverna, salão) com NPCs e situações diferentes.</li>
+<li>Curta 8 turnos ou longa 12.</li>
+<li>Começa com 1 missão completa. Depois, missão nova = escrita + poucas camadas. Meta: muitas missões.</li>
+</ul></div>
+<div class="c t"><div class="k">Cenas em camadas no PixelLab</div>
+<ul>
+<li>Nunca imagem única: cada cena são PNGs alinhados, do mesmo tamanho, que o estado troca (base/rachada/quebrada, clima, expressão do NPC, props).</li>
+<li>Pipeline: mockup de referência → PixelLab gera base e variantes → limpeza no Piskel/Aseprite com a paleta do DESIGN.md → exporta camada por camada.</li>
+<li>Prova primeiro só com a ponte. PixelLab pago só depois do portão, 1 mês para gerar tudo.</li>
+</ul></div>
+</div>
+<h3>Conflitos dos mockups</h3>
+<table>
+<tr><th>Ponto</th><th>Decisão</th></tr>
+<tr><td>Corações</td><td>Ficam: 5 corações do grupo. Zerou = missão falhou, mesmo antes do turno final.</td></tr>
+<tr><td>Heróis</td><td>Canônicos: Grik, Bramble (troll bibliotecário), Sir Pipsqueak (cavaleiro minúsculo), Bloop. Personagens dos mockups são só layout.</td></tr>
+<tr><td>👍/👎</td><td>Sem contador antes da revelação.</td></tr>
+<tr><td>Pato Rei</td><td>"O rei exige uma reverência de respeito." A outra versão só num futuro modo +16.</td></tr>
+</table>
+<h3>Ainda em aberto <span class="tag mine">decisão do plano</span></h3>
+<ul>
+<li><b>Voto de missão com só 1 pronta:</b> mostrar as que existirem; com 1, pular a votação.</li>
+<li><b>Perda de coração:</b> proposta falha −1, "deu ruim" −2. Na CD 12 a perda média é ~0,45 por turno: ~3,6 em 8 turnos, ~5,4 em 12. A longa precisa de ~7 corações ou cura. Decidir com os números do playtest.</li>
+</ul>
+<div class="ft"><span>Deu ruim no dado · brainstorm</span><span>18</span></div>
 </div>
 
 </body>

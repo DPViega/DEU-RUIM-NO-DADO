@@ -284,6 +284,10 @@ Teste em rede local com 3–6 pessoas reais, 3 turnos seguidos (o mestre reinici
 - nenhum travamento nem dessincronia entre TV e celulares;
 - latência percebida do clique até a TV < 300 ms em Wi-Fi doméstico;
 - `deadMs` mediano < 10 s;
-- grupo pede outro turno sem ser convidado.
+- grupo pede outro turno sem ser convidado;
+- carta vencedora usada (maioria 👍) em pelo menos 2 de 3 turnos (adicionado em 16/12/2026);
+- TV sem corte nem placar escondido em 720p, 1080p e 4K (teste automático, feito) e jogável num navegador de TV de verdade (smart TV, Fire Stick ou Android TV) (adicionado em 16/12/2026).
+
+Roteiro e ficha de anotação: `docs/PLAYTEST.md`.
 
 Passou: escrever o plano da fase 0b (arte final) + fase 1. Não passou: anotar o motivo e ajustar o loop antes de qualquer arte.

@@ -66,6 +66,14 @@ Cor nunca é o único sinal: toda carta mostra também ícone e nome do tipo.
 Grik (goblin bardo nervoso), Bramble (troll bibliotecário), Sir Pipsqueak (cavaleiro minúsculo), Mossnoodle (druida cogumelo sonolento), Mr. Ribbons (esqueleto mercador entediado), Bloop (sapo alquimista).
 Os atributos cômicos da imagem viram os 6 atributos reais da regra do dado.
 Fase 0 joga com 4: Grik, Bramble, Sir Pipsqueak e Bloop. Mossnoodle e Mr. Ribbons entram depois.
+Estes são os heróis canônicos. Personagens que aparecem nos mockups (`docs/ref/mockups/`) servem só de referência de layout.
+
+## Mockups de referência (16/12/2026)
+
+`docs/ref/mockups/`: lobby, cena, votação, empate, d20, carta viva, turno em equipe, pôster, celular (mão, voto, rolar, mestre), d100, turno final, troca de TV, narração e 4 locais (ponte, taverna, caverna, salão do Pato Rei). Valem para layout e clima, não para regra nem elenco:
+- HUD de corações (vida do grupo, 5) fica.
+- Contagem de 👍/👎 nunca aparece antes da revelação.
+- Texto do Pato Rei no jogo base: "O rei exige uma reverência de respeito."
 
 ## Fim de partida e som
 

@@ -88,6 +88,7 @@ A IA (fase 2) recebe só: estado + ação vencedora + autor + perícia + DC + ro
 
 | Parte | Escolha | Pra que serve | Por que não a alternativa |
 |---|---|---|---|
+| Plataforma | **Web no navegador** (TV e celular); PWA do host depois | Entrar em 10 s pelo QR, sem instalar, sem conta | App em loja: atrito mata a festa. Tauri/Electron só com gatilho (seção "Plataforma") |
 | Linguagem | TypeScript | Tipos de carta, estado e eventos compartilhados entre servidor e cliente | JS puro: erro de formato só aparece no meio da partida |
 | Front e back | **Separados no deploy, mesmo repositório** (monorepo `client/`, `server/`, `shared/`) | Front estático; servidor guarda conexões abertas | Juntos no Next.js/Vercel: funções serverless não seguram WebSocket |
 | Front | Vite + React + Tailwind | TV e celular são SPA | Next.js: SSR não ajuda num jogo |
@@ -106,13 +107,35 @@ A IA (fase 2) recebe só: estado + ação vencedora + autor + perícia + DC + ro
 
 ## Fases
 
+Atualizado em 16/12/2026 (substitui a tabela anterior; mesma ordem do brainstorm).
+
 | Fase | Entrega | Esforço |
 |---|---|---|
-| 0 | Arte da cena 1 (base + 5 camadas), 20 cartas, 6 heróis em sprite | G |
-| 1 | Sala + código/QR, entrar, mão de cartas, escrever, votar, revelar, d20 no servidor, efeitos de camada. **Mestre humano** digita narração e escolhe perícia no celular | G |
-| 2 | Teste real com 4–6 amigos, 3 sessões. Medir: risadas, turnos pulados, tempo morto, "jogaria de novo?" | P |
+| 0 · fatia | 1 turno completo, arte provisória. **Feito.** Falta o portão (playtest) | M |
+| 0b | Ponte em camadas PNG (PixelLab + limpeza Piskel/Aseprite), 20 cartas + 6 complicações, 4 heróis | G |
+| 1 | 1 missão completa em dados (desvios, curta 8 / longa 12, 5 corações), voto de missão no lobby, reconexão, troca de TV (C), anti-troll, sons, turno final, turno em equipe, 2º lugar, botão "Começar" na TV (tela cheia + Wake Lock + áudio) | G |
+| 2 | Playtest 4–6 amigos × 3 sessões; pôster final; objetivos secretos; PWA do host; mais missões nos mesmos locais | M |
 | 3 | IA local como mestre + Piper TTS (só se a fase 2 divertir) | M |
-| 4 | Cenas 2–4, modo stream, fim de missão polido | G |
+| 4 | Novos locais, +20 cartas, +2 heróis, modo Stream, Redis | G |
+
+Nada da fase 0b em diante é codado antes do portão do playtest passar.
+
+## Plataforma (decisão fechada em 16/12/2026)
+
+- Web primeiro. Jogo na staycloud com domínio próprio. Servidor continua a fonte da verdade.
+- TV: navegador da TV, PC/notebook no HDMI, Fire Stick ou Android TV, em tela cheia.
+- Celulares: QR code + navegador. Sem instalar, sem conta, sem loja.
+- PWA depois, para o host, mesmo código.
+- Tauri (preferido) ou Electron: não agora. Só embrulha a tela do host no PC. Gatilhos: vender na Steam, precisar de offline/servidor local, ou navegador de TV ruim no teste real. Sem reescrever.
+- App Android TV: só se o navegador das TVs for ruim no teste real. App de celular em loja: quase nunca.
+- Código só com web padrão: Fullscreen API, Screen Wake Lock, Web Audio.
+- Limites: Wake Lock só em HTTPS ou localhost (no playtest em rede local por http ele não liga); tela cheia e áudio só depois de um toque/clique, por isso a TV precisa de um botão "Começar" na fase 1.
+
+## Cenas (decisão fechada em 16/12/2026)
+
+- Cada cena = PNGs alinhados e do mesmo tamanho que o estado troca (base/rachada/quebrada, clima, expressão do NPC, props). Nunca imagem única.
+- Pipeline: mockup de referência → PixelLab gera base e variantes → limpeza no Piskel/Aseprite com a paleta do DESIGN.md → exporta camada por camada.
+- Prova só com a ponte. PixelLab pago só depois do portão, 1 mês.
 
 ## Pendências
 
@@ -159,3 +182,31 @@ Registradas no log (pino), sem dado pessoal:
 - % de turnos em que a carta vencedora foi usada (maioria 👍), meta > 60%.
 - "Jogar de novo?" sim/não no fim, meta > 70% sim.
 - Duração total da partida, meta 25-35 min.
+
+## Missões e decisões dos mockups (16/12/2026)
+
+### Estrutura de missões (decisão do Filipe)
+- No lobby, o grupo vota 1 missão entre 3 na TV.
+- Missão é **arquivo de dados, não código**: objetivo, número de turnos, sequência de cenas, NPCs, situações, cenas de desvio e final.
+- **Desvio é o coração:** falha ou ideia absurda leva a uma cena lateral (ex.: vender peixe em vez de ir ao farol) e depois volta ao objetivo, com as consequências guardadas no estado.
+- **Locais reutilizáveis** entre missões (ponte, taverna, caverna, salão), com NPCs e situações diferentes em cada missão. Missão nova = escrita + poucas camadas no PixelLab, sem redesenhar o local.
+- Começa com **1 missão completa** para provar o formato.
+- Duração escolhível: **curta 8 turnos**, **longa 12 turnos**.
+- Meta de longo prazo: muitas missões, para não ficar monótono e demorar para zerar.
+
+Proposta técnica (revisável): `shared/content/locations/<id>.json` (camadas e vagas de NPC do local) e `shared/content/missions/<id>.json` (referencia locais por id e traz objetivo, NPCs, situações, desvios e final), validados com Zod no servidor ao carregar. A missão nunca inventa camada: só usa as que o local declara.
+
+Pontos em aberto (decidir com dados do playtest):
+- **Votação de 3 com só 1 missão:** enquanto existirem menos de 3, a TV mostra as que houver; com 1 só, pula a votação.
+- **Quanto cada resultado tira de coração.** Proposta: falha −1, "deu ruim" −2, resto 0. Na CD 12 isso dá perda média de ~0,45 coração por turno: ~3,6 em 8 turnos e ~5,4 em 12. A longa precisa de mais corações (ex.: 7) ou de cura, senão quase sempre termina em derrota.
+- **Duração:** turno medido na fatia ≈ 2,5–3 min. Curta ≈ 20–25 min, longa ≈ 30–36 min (borda da meta de 25–35 min).
+
+### Os 4 conflitos dos mockups
+1. **Corações ficam.** Vida do grupo = 5 corações (já estava neste plano). Zerou = missão falhou, mesmo antes do turno final.
+2. **Heróis canônicos vencem:** Grik, Bramble (troll bibliotecário), Sir Pipsqueak (cavaleiro minúsculo), Bloop. Personagens dos mockups (Raposinha, Slime, elfos, mago, Pato jogável) são só referência de layout.
+3. **👍/👎 sem contador ao vivo.** Contagem só aparece depois da revelação. (Já é assim no código da fatia.)
+4. **Frase do Pato Rei** no jogo base: "O rei exige uma reverência de respeito." A versão alternativa só se um dia existir sala +16.
+
+### Portão e testes
+- Critério extra do portão aprovado: carta usada (maioria 👍) em pelo menos 2 de 3 turnos.
+- TV testada no e2e em 1280×720, 1920×1080 e 3840×2160 (placar visível e nada cortado na área do turno). Feito em 16/12/2026.

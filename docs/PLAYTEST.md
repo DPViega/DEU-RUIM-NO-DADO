@@ -53,6 +53,9 @@ Cada linha traz:
 - clique no celular aparece na TV em menos de 300 ms (percepção do grupo);
 - `deadMs` mediano < 10 s;
 - `cardUsed` verdadeiro em pelo menos 2 de 3 turnos (a carta não é enfeite);
-- o grupo pede outro turno sem ser convidado.
+- o grupo pede outro turno sem ser convidado;
+- a TV funciona num navegador de TV de verdade (smart TV, Fire Stick ou Android TV): abre, lê bem de longe, sem travar.
+
+Na rede local por `http://` a TV não consegue impedir o descanso de tela (Wake Lock exige HTTPS). Desligue o descanso de tela do PC/TV antes de começar.
 
 Passou: escrever o plano da fase 0b (arte) + fase 1 usando os mockups. Não passou: anotar o motivo e ajustar o loop antes de qualquer arte.

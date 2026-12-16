@@ -7,7 +7,7 @@ export const cardById = (id: string) => CARDS.find((c) => c.id === id);
 
 export function CardChip({ card, big = false }: { card: Card; big?: boolean }) {
   return (
-    <span className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 font-bold text-white ${big ? 'text-lg' : 'text-xs'}`}
+    <span className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 font-bold text-white ${big ? 'text-[1.125em]' : 'text-[0.75em]'}`}
       style={{ background: CARD_COLOR[card.type] }}>
       <span className="opacity-80">{CARD_LABEL[card.type]}</span> · {card.title}
     </span>
