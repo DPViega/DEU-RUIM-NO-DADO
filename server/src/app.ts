@@ -1,0 +1,121 @@
+import { randomInt } from 'node:crypto';
+import Fastify from 'fastify';
+import { Server, type Socket } from 'socket.io';
+import QRCode from 'qrcode';
+import { ZodError, type ZodType } from 'zod';
+import { CardUsedVote, DmSkill, Empty, GmJoin, RoomJoin, TurnSubmit, TurnVote } from '@drnd/shared';
+import { RoomError, RoomStore } from './rooms';
+import { TurnError, TurnMachine } from './turn';
+
+export type AppOpts = { now?: () => number; rand?: (min: number, max: number) => number; logger?: boolean; publicUrl?: string };
+
+type SockData = { code?: string; playerId?: string; gm?: boolean; hits?: number; window?: number };
+const RATE_PER_SEC = 20;
+
+export async function buildApp(opts: AppOpts = {}) {
+  const now = opts.now ?? Date.now;
+  const rand = opts.rand ?? ((min: number, max: number) => randomInt(min, max));
+  const fastify = Fastify({ logger: opts.logger ?? false });
+  const io = new Server(fastify.server, { cors: { origin: true } });
+  const rooms = new RoomStore(now);
+  const games = new Map<string, TurnMachine>();
+  const last = new Map<string, string>();
+
+  const broadcast = (code: string, force = false) => {
+    const g = games.get(code);
+    if (!g) return;
+    const st = g.publicState(code);
+    const json = JSON.stringify(st);
+    if (!force && last.get(code) === json) return;
+    last.set(code, json);
+    io.to(code).emit('state:update', st);
+  };
+  const sendHands = (code: string) => {
+    const g = games.get(code), r = rooms.get(code);
+    if (!g || !r) return;
+    for (const p of r.players) if (p.socketId) io.to(p.socketId).emit('hand:update', { cards: g.handOf(p.id) });
+  };
+
+  fastify.get('/health', async () => ({ ok: true }));
+  fastify.post('/rooms', async (req) => {
+    const { code, hostToken } = rooms.create();
+    games.set(code, new TurnMachine({
+      now, rand,
+      onMetrics: (m) => fastify.log.info({ msg: 'turn_metrics', room: code, ...m }),
+    }));
+    const base = opts.publicUrl ?? `${req.protocol}://${req.headers.host}`;
+    const qrDataUrl = await QRCode.toDataURL(`${base}/play?code=${code}`, { margin: 1, width: 512 });
+    return { code, hostToken, qrDataUrl };
+  });
+
+  const timer = setInterval(() => {
+    for (const [code, g] of games) { g.tick(); broadcast(code); }
+  }, 250);
+  const sweeper = setInterval(() => {
+    for (const code of rooms.sweep()) { games.delete(code); last.delete(code); io.in(code).disconnectSockets(true); }
+  }, 60_000);
+
+  io.on('connection', (socket: Socket) => {
+    const data = socket.data as SockData;
+
+    /** Valida, roda e responde. Erros viram código, nunca detalhe interno. */
+    const on = <T>(ev: string, schema: ZodType<T>, fn: (body: T) => object | void) => {
+      socket.on(ev, (raw: unknown, ack?: (r: object) => void) => {
+        const t = now();
+        if (!data.window || t - data.window >= 1000) { data.window = t; data.hits = 0; }
+        if ((data.hits = (data.hits ?? 0) + 1) > RATE_PER_SEC) return;
+        const reply = typeof ack === 'function' ? ack : () => {};
+        try {
+          const res = fn(schema.parse(raw ?? {})) ?? { ok: true };
+          if (data.code) { rooms.touch(data.code); broadcast(data.code); sendHands(data.code); }
+          reply(res);
+        } catch (e) {
+          const error = e instanceof ZodError ? 'INVALID'
+            : e instanceof RoomError || e instanceof TurnError ? e.message : 'INTERNAL';
+          if (error === 'INTERNAL') fastify.log.error({ ev, err: (e as Error).message });
+          reply({ error });
+        }
+      });
+    };
+    const game = () => { const g = data.code && games.get(data.code); if (!g) throw new RoomError('ROOM_NOT_FOUND'); return g; };
+    const player = () => { if (!data.playerId) throw new RoomError('NOT_IN_ROOM'); return data.playerId; };
+    const gm = () => { if (!data.gm) throw new RoomError('NOT_GM'); return game(); };
+
+    on('room:join', RoomJoin, ({ code, name, token }) => {
+      const { playerId, token: t } = rooms.join(code, name, token);
+      const { kickedSocketId } = rooms.attach(code, t, socket.id);
+      if (kickedSocketId) { io.to(kickedSocketId).emit('kicked'); io.in(kickedSocketId).disconnectSockets(true); }
+      Object.assign(data, { code, playerId, gm: false });
+      socket.join(code);
+      const g = game();
+      g.addPlayer(playerId, name);
+      g.setConnected(playerId, true);
+      return { playerId, token: t };
+    });
+    on('gm:join', GmJoin, ({ code, hostToken }) => {
+      if (!rooms.isHost(code, hostToken)) throw new RoomError('NOT_GM');
+      Object.assign(data, { code, gm: true });
+      socket.join(code);
+      broadcast(code, true);
+    });
+    on('turn:start', Empty, () => { gm().start(); });
+    on('turn:submit', TurnSubmit, (b) => { game().submit(player(), b); });
+    on('turn:vote', TurnVote, (b) => { game().vote(player(), b); });
+    on('turn:cardUsed', CardUsedVote, ({ used }) => { game().cardUsedVote(player(), used); });
+    on('dm:skill', DmSkill, ({ skill }) => { gm().chooseSkill(skill); });
+    on('dm:next', Empty, () => { gm().nextTurn(); });
+    on('dice:roll', Empty, () => { game().roll(player()); });
+
+    socket.on('disconnect', () => {
+      const d = rooms.detach(socket.id);
+      if (!d) return;
+      games.get(d.code)?.setConnected(d.playerId, false);
+      broadcast(d.code);
+    });
+  });
+
+  return {
+    fastify, io,
+    close: async () => { clearInterval(timer); clearInterval(sweeper); io.close(); await fastify.close(); },
+  };
+}

@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>DEU RUIM NO DADO! — Brainstorm</title>
+<style>
+:root{--bg:#071A3A;--bg2:#0B2148;--card:#0E2A57;--line:#ffffff1f;--orange:#F28C28;--cream:#FFF3D6;--teal:#1FB5C1;--red:#E8432E;--mut:#c9c3b3}
+@page{size:A4;margin:0}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--cream);font-family:"Segoe UI",system-ui,sans-serif;font-size:9.6pt;line-height:1.5}
+.pg{width:210mm;height:297mm;position:relative;overflow:hidden;padding:24mm 16mm 18mm;break-after:page;background:radial-gradient(120% 80% at 100% 0%,#0E2A57 0%,var(--bg) 55%)}
+.pg::before{content:"";position:absolute;inset:0;background-image:linear-gradient(var(--line) 1px,transparent 1px);background-size:100% 18mm;opacity:.25;pointer-events:none}
+.hd{position:absolute;top:9mm;left:16mm;right:16mm;display:flex;justify-content:space-between;align-items:center;font:600 7pt Consolas,monospace;letter-spacing:2px;text-transform:uppercase;color:var(--mut)}
+.hd b{color:var(--cream);letter-spacing:1px;font-size:8pt}.hd b i{color:var(--orange);font-style:normal}
+.ft{position:absolute;bottom:8mm;left:16mm;right:16mm;display:flex;justify-content:space-between;font:7pt Consolas,monospace;letter-spacing:2px;color:#ffffff55;text-transform:uppercase}
+.k{font:600 7.5pt Consolas,monospace;letter-spacing:2.5px;text-transform:uppercase;color:var(--mut);margin-bottom:1.5mm}.k span{color:var(--orange);margin-right:3mm}
+h1,h2{font-family:Bahnschrift,"Arial Narrow",sans-serif;font-stretch:condensed;font-weight:700;text-transform:uppercase;line-height:.95;margin:0 0 5mm}
+h2{font-size:30pt}h2 em,h1 em{font-style:normal;color:var(--orange)}h2 u{text-decoration:none;color:var(--teal)}
+h3{font-size:10.5pt;margin:5mm 0 2mm;font-weight:700}
+p{margin:0 0 3mm}.lead{font-size:10.5pt;max-width:165mm}
+.grid{display:grid;gap:3mm;margin:3mm 0}.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
+.c{background:#0E2A57cc;border:1px solid var(--line);border-radius:2mm;padding:3.5mm}
+.c .k{margin-bottom:2mm}.c.o{border-color:var(--orange)}.c.t{border-color:var(--teal)}.c.r{border-color:var(--red)}
+table{width:100%;border-collapse:collapse;margin:2mm 0 4mm;font-size:8.6pt;break-inside:avoid}
+th{font:600 6.8pt Consolas,monospace;letter-spacing:2px;text-transform:uppercase;color:var(--mut);text-align:left;padding:1.5mm 2mm;border-bottom:1px solid var(--orange)}
+td{padding:1.8mm 2mm;border-bottom:1px solid var(--line);vertical-align:top}
+td:first-child{font-weight:600}
+code{font:8pt Consolas,monospace;color:var(--teal)}
+ul{margin:1mm 0 3mm;padding-left:4mm}li{margin:.8mm 0}li::marker{color:var(--orange)}
+.tag{font:700 6.5pt Consolas,monospace;letter-spacing:1px;padding:.4mm 1.6mm;border-radius:1mm;text-transform:uppercase;vertical-align:1px}
+.ok{background:var(--teal);color:var(--bg)}.pv{background:var(--orange);color:var(--bg)}.sp{background:var(--red);color:#fff}.mine{background:var(--cream);color:var(--bg)}
+.quote{border-left:3px solid var(--orange);padding:1mm 0 1mm 4mm;margin:4mm 0;font-weight:600}
+.toc{display:grid;grid-template-columns:1fr 1fr;column-gap:10mm}.toc div{display:flex;justify-content:space-between;padding:1.8mm 0;border-bottom:1px solid var(--line)}.toc span{font:7.5pt Consolas,monospace;color:var(--orange)}
+.cover{padding:0}.cover .img{position:absolute;right:0;top:26mm;width:118mm;height:118mm;background:url(ref/logo-deu-ruim.jpg) center/cover;border-radius:3mm 0 0 3mm;opacity:.95}
+.cover .t{position:absolute;left:16mm;top:156mm;width:170mm}.cover h1{font-size:56pt}
+.cover .meta{position:absolute;left:16mm;right:16mm;bottom:16mm;display:grid;grid-template-columns:repeat(4,1fr);gap:4mm;border-top:1px solid var(--line);padding-top:4mm}
+.cover .meta div{font-size:8pt}.cover .meta .k{margin:0}
+.sw{display:flex;gap:2mm;margin-top:5mm}.sw span{width:11mm;height:6mm;border-radius:1mm;border:1px solid #fff3}
+img.ref{width:100%;border-radius:2mm;border:1px solid var(--line);display:block}
+.cap{font-size:7.8pt;color:var(--mut);margin-top:1.5mm}
+.flow{display:flex;gap:1.5mm;flex-wrap:wrap;margin:3mm 0}.flow div{flex:1;min-width:24mm;background:var(--card);border:1px solid var(--line);border-top:2px solid var(--teal);border-radius:1.5mm;padding:2mm;font-size:8pt}.flow b{display:block;font:700 7pt Consolas,monospace;color:var(--orange)}
+</style>
+</head>
+<body>
+
+<!-- CAPA -->
+<div class="pg cover">
+<div class="hd"><b>DEU RUIM <i>NO DADO!</i></b><span>Brainstorm interno · 2026-12</span></div>
+<div class="img" role="img" aria-label="Logo: goblin segurando um d20 com o número 1, Pato amaldiçoado e ponte quebrando"></div>
+<div class="t">
+<div class="k"><span>00</span>Brainstorm e decisões</div>
+<h1>Deu ruim<br><em>no dado!</em></h1>
+<p class="lead"><b>Você escreve. O grupo vota. O dado estraga tudo.</b><br>Jogo de festa de RPG para 3 a 6 pessoas: a TV é o palco, o celular é o controle, a carta vencedora muda a cena e o d20 decide o resto.</p>
+<div class="sw"><span style="background:#071A3A"></span><span style="background:#F28C28"></span><span style="background:#FFF3D6"></span><span style="background:#1FB5C1"></span><span style="background:#E8432E"></span></div>
+</div>
+<div class="meta">
+<div><div class="k">Projeto</div>Jogo de festa autoral</div>
+<div><div class="k">Plataforma</div>TV + celulares (web)</div>
+<div><div class="k">Data</div>16/12/2026</div>
+<div><div class="k">Status</div>Brainstorm aprovado · fatia em execução</div>
+</div>
+</div>
+
+<!-- SUMÁRIO -->
+<div class="pg">
+<div class="hd"><b>DEU RUIM <i>NO DADO!</i></b><span>Sumário</span></div>
+<div class="k"><span>01</span>Mapa do documento</div>
+<h2>O que tem <em>aqui</em></h2>
+<p class="lead">O brainstorm inteiro: o que vamos construir, por que cada decisão foi tomada, o que ficou de fora e como o trabalho será feito, etapa por etapa.</p>
+<div class="toc">
+<div>Intenção e objetivo<span>03</span></div><div>Telas: mockups aprovados<span>10</span></div>
+<div>Escopo e limites<span>04</span></div><div>Identidade e paleta<span>11</span></div>
+<div>Como se joga<span>05</span></div><div>Stack: por quê<span>12</span></div>
+<div>Regra do dado<span>06</span></div><div>Servidor e IA mestre<span>13</span></div>
+<div>Eventos d100<span>07</span></div><div>Fases e portão<span>14</span></div>
+<div>Ideias novas<span>08</span></div><div>Plano da fatia vertical<span>15</span></div>
+<div>Sala e troca de TV<span>09</span></div><div>Pendências e próximos passos<span>16</span></div>
+</div>
+<h3>Como ler as marcas de confiança</h3>
+<p><span class="tag ok">certeza</span> evidência sólida &nbsp; <span class="tag pv">provável</span> inferência forte &nbsp; <span class="tag sp">suposição</span> falta informação &nbsp; <span class="tag mine">decisão do plano</span> escolha nossa, revisável</p>
+<div class="ft"><span>Deu ruim no dado · brainstorm</span><span>02</span></div>
+</div>
+
+<!-- 03 INTENÇÃO -->
+<div class="pg">
+<div class="hd"><b>DEU RUIM <i>NO DADO!</i></b><span>Intenção</span></div>
+<div class="k"><span>02</span>Por que este projeto existe</div>
+<h2>Intenção e <em>objetivo</em></h2>
+<p class="lead">Um jogo de festa de RPG original para jogar na sala com amigos. Todo mundo escreve uma ideia para a cena, a turma vota sem saber de quem é, o autor da vencedora rola o d20 e a carta jogada muda a cena na TV. Quando dá ruim, a história fica melhor.</p>
+<div class="grid g2">
+<div class="c o"><div class="k">Objetivo principal</div>Partida de 25–35 min que faz o grupo pedir "mais uma" sem ninguém convidar.</div>
+<div class="c"><div class="k">Por que agora</div>Projeto autoral, barato de manter na staycloud, que vira portfólio e pode crescer para stream.</div>
+</div>
+<h3>O que é sucesso</h3>
+<ul>
+<li><b>Carta viva:</b> a carta vencedora voa para a TV e muda a cena (clima, ponte, humor do Pato, objetos).</li>
+<li><b>Justiça clara:</b> votação escolhe a ideia, o dado decide o resultado, a IA só narra.</li>
+<li><b>Ninguém parado:</b> tempo morto abaixo de 10 s por turno.</li>
+<li><b>Custo perto de zero</b> na fase de teste. Nenhuma API paga sem aprovação.</li>
+</ul>
+<h3>Anti-objetivos: falha mesmo funcionando</h3>
+<div class="grid g3">
+<div class="c r"><div class="k">01</div>Gente olhando o celular sem nada para fazer.</div>
+<div class="c r"><div class="k">02</div>Carta vira enfeite: ninguém usa a carta na ideia.</div>
+<div class="c r"><div class="k">03</div>IA decide quem ganha, inventa regra ou parece genérica.</div>
+</div>
+<div class="quote">Identidade própria: nome, heróis, cartas, quests, arte e mundo originais. Sem clonar outro jogo.</div>
+<div class="ft"><span>Deu ruim no dado · brainstorm</span><span>03</span></div>
+</div>
+
+<!-- 04 ESCOPO -->
+<div class="pg">
+<div class="hd"><b>DEU RUIM <i>NO DADO!</i></b><span>Escopo</span></div>
+<div class="k"><span>03</span>O que entra e o que não entra</div>
+<h2>Escopo e <em>limites</em></h2>
+<h3>Entra no MVP (fases 0–1)</h3>
+<div class="grid g4">
+<div class="c"><div class="k">Jogadores</div>3–6, mais 1 mestre humano</div>
+<div class="c"><div class="k">Quest</div>1 quest, 8 turnos, 25–35 min</div>
+<div class="c"><div class="k">Cena</div>1: a ponte, com o Pato como NPC. ~5 camadas</div>
+<div class="c"><div class="k">Conteúdo</div>20 cartas + 6 complicações, 4 heróis</div>
+</div>
+<p>Heróis jogáveis: <b>Grik</b> (goblin bardo nervoso, o da logo), <b>Bramble</b> (troll bibliotecário), <b>Sir Pipsqueak</b> (cavaleiro minúsculo), <b>Bloop</b> (sapo alquimista). Mossnoodle e Mr. Ribbons entram na fase 4.</p>
+<h3>Não-objetivos (ficam para depois ou não existem)</h3>
+<ul>
+<li>Combate por iniciativa, XP, conta de usuário, loja, moeda, desenho livre.</li>
+<li>Modo Stream, cenas 2–4, IA mestre (fase 3), versão em inglês.</li>
+<li>Banco de dados: tudo em memória até a fase 4.</li>
+</ul>
+<h3>Ordem do trabalho</h3>
+<div class="grid g2">
+<div class="c o"><div class="k">Agora · fatia vertical</div><b>1 turno completo com arte provisória:</b> entrar → escrever → votar → d20 → camada muda. Prova diversão e tempo real antes da arte.</div>
+<div class="c"><div class="k">Depois do portão</div>Arte final da ponte (0b), fase 1 completa, playtest com metas, IA só se divertir.</div>
+</div>
+<div class="ft"><span>Deu ruim no dado · brainstorm</span><span>04</span></div>
+</div>
+
+<!-- 05 LOOP -->
+<div class="pg">
+<div class="hd"><b>DEU RUIM <i>NO DADO!</i></b><span>Loop</span></div>
+<div class="k"><span>04</span>Um turno, do começo ao fim</div>
+<h2>Como se <em>joga</em></h2>
+<div class="flow">
+<div><b>01 · TV</b>Cena aparece; pode sair evento d100 comum</div>
+<div><b>02 · 60 s</b>Até 2 cartas + texto livre (≤120)</div>
+<div><b>03 · 45 s</b>Votação anônima, ordem embaralhada</div>
+<div><b>04 · TV</b>Empate? Roleta. Revela autor e votos</div>
+<div><b>05 · cel</b>👍/👎 "usou a carta?" na vencedora</div>
+<div><b>06 · mestre</b>Escolhe a perícia; sistema calcula a CD</div>
+<div><b>07 · cel</b>Autor rola o d20 (no servidor)</div>
+<div><b>08 · TV</b>Carta muda as camadas</div>
+<div><b>09 · mestre</b>Narra e toca "Próximo turno"</div>
+</div>
+<table>
+<tr><th>Regra</th><th>Como funciona</th><th>Por quê</th></tr>
+<tr><td>Sem voto em si</td><td>O próprio texto não aparece como opção</td><td>Votação honesta</td></tr>
+<tr><td>Ordem embaralhada</td><td>Servidor embaralha e dá IDs aleatórios antes da votação</td><td>ID sequencial entrega quem enviou primeiro</td></tr>
+<tr><td>Empate em 1º</td><td>Sorteio no servidor, mostrado na TV como roleta (~3 s)</td><td>Sorteio escondido parece roubo; visível é comédia</td></tr>
+<tr><td>0 ou 1 resposta</td><td>0: a cena segue. 1: vence sem votação</td><td>Turno nunca trava</td></tr>
+<tr><td>Jogador caiu</td><td>Votação fecha quando todos os <b>conectados</b> votaram</td><td>Turno nunca trava</td></tr>
+<tr><td>Mão</td><td>4 cartas; na fatia recarrega para 4 a cada turno</td><td>Mão de 4 acabaria no turno 2</td></tr>
+<tr><td>Narração</td><td>Fase própria; o mestre avança. Tempo medido à parte</td><td>Não esconder tempo morto</td></tr>
+<tr><td>2º lugar</td><td>Vira complicação leve da cena (fase 1)</td><td>A votação segue viva depois do resultado</td></tr>
+</table>
+<div class="ft"><span>Deu ruim no dado · brainstorm</span><span>05</span></div>
+</div>
+
+<!-- 06 DADO -->
+<div class="pg">
+<div class="hd"><b>DEU RUIM <i>NO DADO!</i></b><span>Dado</span></div>
+<div class="k"><span>05</span>A votação escolhe, o dado decide</div>
+<h2>Regra do <em>dado</em></h2>
+<div class="grid g3">
+<div class="c o"><div class="k">CD base</div>Cada cena define de 8 a 16. A ponte: <b>12</b>.</div>
+<div class="c r"><div class="k">+4 absurdo</div>Se a maioria dos votos <b>na resposta vencedora</b> marcou "absurdo".</div>
+<div class="c t"><div class="k">−2 carta</div>Se a carta combina com a perícia <b>e</b> a maioria respondeu 👍 em "usou a carta?".</div>
+</div>
+<p>CD final limitada a 8–20. O d20 é rolado no servidor com <code>crypto.randomInt</code>. A IA nunca define CD nem resultado.</p>
+<table>
+<tr><th>Rolagem</th><th>Resultado</th><th>Na cena (fatia)</th></tr>
+<tr><td>20 natural</td><td>Crítico + evento d100</td><td>Efeito da carta</td></tr>
+<tr><td>≥ CD+5</td><td>Sucesso total</td><td>Efeito da carta</td></tr>
+<tr><td>CD…CD+4</td><td>Sucesso</td><td>Efeito da carta</td></tr>
+<tr><td>CD−3…CD−1</td><td>Sucesso com custo</td><td>Efeito da carta + Pato furioso</td></tr>
+<tr><td>&lt; CD−3</td><td>Falha (a história anda mesmo assim)</td><td>Nada muda</td></tr>
+<tr><td>1 natural</td><td><b>DEU RUIM!</b> Falha crítica + complicação na mão + d100</td><td>Ponte quebra + Pato furioso</td></tr>
+</table>
+<p><span class="tag mine">decisão do plano</span> O efeito por resultado na coluna "Na cena" é provisório até o catálogo final.</p>
+<h3>Atributos e perícias</h3>
+<p>6 atributos (−1 a +3), lista fechada de 12 perícias, vida do grupo em 5 corações. Cartas: Ação azul, Item dourado, Emoção vermelho, Reviravolta roxo, Maldição preto, Complicação cinza.</p>
+<div class="ft"><span>Deu ruim no dado · brainstorm</span><span>06</span></div>
+</div>
+
+<!-- 07 D100 -->
+<div class="pg">
+<div class="hd"><b>DEU RUIM <i>NO DADO!</i></b><span>Eventos</span></div>
+<div class="k"><span>06</span>O caos controlado</div>
+<h2>Eventos <em>d100</em></h2>
+<p class="lead">Um segundo dado traz surpresas que ninguém escolheu. O Pato costuma estar no meio.</p>
+<div class="grid g3">
+<div class="c"><div class="k">Quando dispara</div>Início da cena (só comuns), 20 ou 1 natural, carta Reviravolta vencedora.</div>
+<div class="c"><div class="k">Limite</div>No máximo 1 por turno e 2 por cena.</div>
+<div class="c"><div class="k">MVP</div>24 eventos: 14 comuns, 7 incomuns, 2 raros, 1 lendário.</div>
+</div>
+<table>
+<tr><th>Faixa</th><th>Raridade</th><th>Exemplo de efeito</th></tr>
+<tr><td>01–60</td><td>Comum</td><td>Começa a chover; o Pato muda de humor</td></tr>
+<tr><td>61–90</td><td>Incomum</td><td>Uma tábua da ponte some</td></tr>
+<tr><td>91–99</td><td>Raro</td><td>O Pato revela que é o dono da ponte</td></tr>
+<tr><td>100</td><td>Lendário</td><td>A ponte vira outra coisa</td></tr>
+</table>
+<div class="quote">Regra de ouro: todo evento precisa mapear para camadas de arte que existem. Evento sem arte não entra.</div>
+<div class="ft"><span>Deu ruim no dado · brainstorm</span><span>07</span></div>
+</div>
+
+<!-- 08 IDEIAS -->
+<div class="pg">
+<div class="hd"><b>DEU RUIM <i>NO DADO!</i></b><span>Ideias</span></div>
+<div class="k"><span>07</span>Decididas neste brainstorm</div>
+<h2>Ideias <em>novas</em></h2>
+<table>
+<tr><th>Ideia</th><th>Regra fechada</th><th>Fase</th></tr>
+<tr><td>Turno final</td><td>Turno 8 é o chefe. Complicações em jogo voltam todas, no máximo 3</td><td>1</td></tr>
+<tr><td>Turno em equipe</td><td>1× por quest, talvez no final. Sem voto. Pergaminho grande na TV, uma linha pontilhada por jogador, 60 s: cada um escreve um fragmento em ordem, continuando a mesma frase ao vivo. A ação coletiva incoerente ganha uma carta; quem rola é rotativo; o Pato sofre as consequências</td><td>1</td></tr>
+<tr><td>2º lugar vale</td><td>A 2ª mais votada vira complicação leve. Empate no 2º: nenhuma</td><td>1</td></tr>
+<tr><td>Anti-troll</td><td>Filtro de palavras local, host oculta resposta antes da votação, sala livre/+16; no Stream sempre ligado</td><td>1</td></tr>
+<tr><td>Som</td><td>Carta, d20, alarme d100, "oooh", fanfarra, "deu ruim" no 1 natural. Só CC0</td><td>1</td></tr>
+<tr><td>Dados do pôster</td><td>Desde o dia 1: título da noite, vencedoras, cartas, rolagens, camadas</td><td>1</td></tr>
+<tr><td>Pôster final</td><td>HQ de 3–4 quadros no navegador (canvas), baixar PNG. Sem API de imagem</td><td>2</td></tr>
+<tr><td>Objetivos secretos</td><td>1 por jogador, conferido pelo servidor</td><td>2</td></tr>
+</table>
+<h3>Objetivo secreto por texto</h3>
+<ul>
+<li>Normaliza antes de comparar: minúsculas, sem acento, sem pontuação; palavra inteira.</li>
+<li>Só conta resposta de <b>outro</b> jogador. O dono nunca dispara o próprio objetivo.</li>
+<li>Objetivos de fala ficam fora: o sistema não confere. Válidos: "faça alguém escrever banana", "vença com uma Maldição".</li>
+</ul>
+<div class="ft"><span>Deu ruim no dado · brainstorm</span><span>08</span></div>
+</div>
+
+<!-- 09 SALA -->
+<div class="pg">
+<div class="hd"><b>DEU RUIM <i>NO DADO!</i></b><span>Sala</span></div>
+<div class="k"><span>08</span>Partida que não morre</div>
+<h2>Sala e <em>troca de TV</em></h2>
+<div class="grid g2">
+<div class="c"><div class="k">Vida da sala</div>Timeout por <b>inatividade</b> de 60 min. Sem limite duro: sala ativa nunca morre no meio da partida.</div>
+<div class="c"><div class="k">Celular que cai</div>Volta com código + token salvo no aparelho. Segunda aba com o mesmo token substitui a primeira.</div>
+</div>
+<table>
+<tr><th>Abordagem</th><th>Como</th><th>Troca</th></tr>
+<tr><td>A · Só token</td><td>Token de host no aparelho</td><td>Simples; TV morta = partida morta</td></tr>
+<tr><td>B · Host aprova</td><td>Host antigo aprova a tela nova</td><td>Mesma falha se o host sumiu</td></tr>
+<tr><td>C · Jogadores aprovam <span class="tag ok">escolhida</span></td><td>Token no caminho normal; sem host, os celulares votam</td><td>Cobre troca planejada e TV que morre</td></tr>
+</table>
+<h3>Regras da opção C</h3>
+<ul>
+<li>Token de host válido entra direto, sempre.</li>
+<li>Host sem conexão por mais de 30 s: tela nova pede para assumir; cada celular vê "Aprovar nova TV?".</li>
+<li>Um pedido por vez; expira em 60 s. Aprova com maioria dos conectados e no mínimo 2 aprovações.</li>
+<li>Com menos de 2 jogadores conectados, só a aprovação pelos jogadores fica bloqueada.</li>
+<li>Depois da troca, o token antigo é revogado e um novo é emitido.</li>
+<li>TV antiga que volta entra como espectadora.</li>
+<li>Sem TV ativa, os timers do turno pausam; o timeout de 60 min continua correndo.</li>
+<li>Token: <code>crypto.randomBytes(32)</code>; servidor guarda só o hash; nunca em log.</li>
+</ul>
+<div class="ft"><span>Deu ruim no dado · brainstorm</span><span>09</span></div>
+</div>
+
+<!-- 10 MOCKUPS -->
+<div class="pg">
+<div class="hd"><b>DEU RUIM <i>NO DADO!</i></b><span>Telas</span></div>
+<div class="k"><span>09</span>Referência de layout, não de cor nem texto</div>
+<h2>Telas <em>aprovadas</em></h2>
+<div class="grid g2">
+<div><img class="ref" src="ref/tv-03-cena.jpg" alt="Mockup TV: cena da ponte"><div class="cap"><b>TV · cena.</b> Referência principal da TV.</div></div>
+<div><img class="ref" src="ref/tv-05-votacao.jpg" alt="Mockup TV: votação"><div class="cap"><b>TV · votação.</b> Sem autores até a revelação.</div></div>
+<div><img class="ref" src="ref/tv-08-dado.jpg" alt="Mockup TV: rolagem do d20"><div class="cap"><b>TV · d20.</b> No 1 natural: faixa "DEU RUIM!".</div></div>
+<div><img class="ref" src="ref/tv-13-carta-voando.jpg" alt="Mockup TV: carta voando para a cena"><div class="cap"><b>TV · carta viva.</b> A carta voa e muda a camada.</div></div>
+</div>
+<div class="grid g3">
+<div><img class="ref" src="ref/cel-14-mao.jpg" alt="Mockup celular: mão de cartas"><div class="cap"><b>Celular · mão.</b> Sem barra de inventário.</div></div>
+<div><img class="ref" src="ref/cel-06-votacao.jpg" alt="Mockup celular: votação"><div class="cap"><b>Celular · votar.</b> 👍/👎 só na vencedora.</div></div>
+<div><img class="ref" src="ref/cel-07-dado.jpg" alt="Mockup celular: rolar o d20"><div class="cap"><b>Celular · rolar.</b> Sem moedas nem equipamento.</div></div>
+</div>
+<p class="cap">Faltam mockups: lobby, aprovação de nova TV, roleta de empate, turno em equipe e pôster final. Mockups usam a paleta antiga: o que vale é o DESIGN.md.</p>
+<div class="ft"><span>Deu ruim no dado · brainstorm</span><span>10</span></div>
+</div>
+
+<!-- 11 IDENTIDADE -->
+<div class="pg">
+<div class="hd"><b>DEU RUIM <i>NO DADO!</i></b><span>Marca</span></div>
+<div class="k"><span>10</span>Tirada da logo</div>
+<h2>Identidade e <em>paleta</em></h2>
+<div class="grid g2">
+<div><img class="ref" src="ref/logo-deu-ruim.jpg" alt="Logo DEU RUIM NO DADO!"></div>
+<div>
+<p><b>Tagline:</b> Você escreve. O grupo vota. O dado estraga tudo.</p>
+<p><b>Mascote:</b> o Pato, NPC da ponte e cara do "deu ruim". Aparece na falha crítica e nos eventos de azar.</p>
+<p><b>Estilo:</b> pixel art 16-bit, fantasia cômica, sem 3D no MVP.</p>
+<p><b>Proibido:</b> nomes de obras existentes, botões de controle na TV, moedas, loja, HP numérico grande, gradiente roxo, neon.</p>
+</div>
+</div>
+<table>
+<tr><th>Token</th><th>Hex</th><th>Uso</th><th>Contraste</th></tr>
+<tr><td>navy</td><td><code>#071A3A</code></td><td>Fundo principal</td><td>—</td></tr>
+<tr><td>orange</td><td><code>#F28C28</code></td><td>Títulos, destaque, timer</td><td>7.0:1 sobre navy</td></tr>
+<tr><td>cream</td><td><code>#FFF3D6</code></td><td>Texto, caixas, cartas</td><td>15.6:1 sobre navy</td></tr>
+<tr><td>teal</td><td><code>#1FB5C1</code></td><td>Seleção, foco, vencedor</td><td>6.9:1 sobre navy</td></tr>
+<tr><td>red</td><td><code>#E8432E</code></td><td>Perigo, 1 natural</td><td>4.3:1 sobre navy, só texto ≥24px</td></tr>
+<tr><td>red-ink</td><td><code>#B8321F</code></td><td>Texto vermelho sobre cream</td><td>5.4:1</td></tr>
+</table>
+<div class="ft"><span>Deu ruim no dado · brainstorm</span><span>11</span></div>
+</div>
+
+<!-- 12 STACK -->
+<div class="pg">
+<div class="hd"><b>DEU RUIM <i>NO DADO!</i></b><span>Stack</span></div>
+<div class="k"><span>11</span>Arquitetura e stack: por quê</div>
+<h2>Fastify, <em>não Next</em></h2>
+<table>
+<tr><th>Peça</th><th>Escolha</th><th>Pra que serve</th><th>Alternativa descartada</th></tr>
+<tr><td>Linguagem</td><td>TypeScript</td><td>Tipos de carta, estado e eventos compartilhados</td><td>JS: erro de formato só no meio da partida</td></tr>
+<tr><td>Front</td><td>Vite + React + Tailwind</td><td>SPA <code>/host</code>, <code>/play</code>, <code>/gm</code></td><td>Next.js: SSR não ajuda jogo</td></tr>
+<tr><td>Cena</td><td>Camadas PNG + CSS/canvas</td><td>Efeitos por camada</td><td>Phaser: peso morto no MVP</td></tr>
+<tr><td>Back</td><td>Node + Fastify + Socket.IO</td><td>Salas, reconexão, tempo real</td><td>Express: sem schema nativo</td></tr>
+<tr><td>Validação</td><td>Zod</td><td>Toda entrada e o JSON da IA</td><td>Confiar no cliente</td></tr>
+<tr><td>Estado</td><td>Memória do processo</td><td>Sala vive no servidor</td><td>Redis já: custo sem uso</td></tr>
+<tr><td>Banco</td><td>Nenhum no MVP</td><td>—</td><td>PostgreSQL/Supabase na fase 4</td></tr>
+<tr><td>Deploy</td><td>Docker Compose + Caddy</td><td>App + HTTPS na staycloud</td><td>Vercel: não segura WebSocket</td></tr>
+<tr><td>Logs</td><td>pino JSON, 14 dias</td><td>Métricas de playtest</td><td>Sem dado pessoal</td></tr>
+<tr><td>Testes</td><td>Vitest + Playwright</td><td>Regras e turno completo</td><td>Teste manual</td></tr>
+</table>
+<h3>Limites e quando mudar</h3>
+<ul>
+<li><b>Hoje:</b> 1 processo segura dezenas de salas. Estado some num reinício.</li>
+<li><b>Gatilho Redis:</b> primeiro playtest público ou 2+ máquinas.</li>
+<li><b>Gatilho banco:</b> histórico, contas ou cartas desbloqueáveis.</li>
+</ul>
+<div class="ft"><span>Deu ruim no dado · brainstorm</span><span>12</span></div>
+</div>
+
+<!-- 13 SERVIDOR -->
+<div class="pg">
+<div class="hd"><b>DEU RUIM <i>NO DADO!</i></b><span>Servidor</span></div>
+<div class="k"><span>12</span>Staycloud e IA mestre</div>
+<h2>Servidor e <em>IA mestre</em></h2>
+<div class="c r"><div class="k">Em aberto</div>Configuração real da staycloud (CPU, RAM, disco, GPU). Os cenários abaixo valem até a confirmação. <span class="tag sp">suposição</span></div>
+<table>
+<tr><th>Cenário</th><th>Máquina</th><th>O que roda</th></tr>
+<tr><td>Fases 0–2</td><td>2 vCPU · 4 GB · 40 GB SSD</td><td>App + Caddy; dezenas de salas</td></tr>
+<tr><td>Fase 3</td><td>4 vCPU · 16 GB · 80 GB SSD</td><td>+ Ollama, Qwen 2.5 7B Q4_K_M (~6,4 GB, ~4 tokens/s em CPU) <span class="tag pv">provável</span></td></tr>
+<tr><td>Com GPU</td><td>8 GB+ de VRAM</td><td>Narração rápida; não é requisito</td></tr>
+</table>
+<h3>IA mestre</h3>
+<ul>
+<li><b>Fase 1:</b> mestre humano no celular (<code>/gm</code>). Custo zero, valida diversão.</li>
+<li><b>Fase 3:</b> Ollama local. Entra estado + ação + CD + rolagem; sai <code>{narration, layers}</code> validado; camada fora do catálogo é descartada.</li>
+<li><b>Voz:</b> <code>speechSynthesis</code> primeiro; Piper TTS pt-BR depois.</li>
+<li><b>API paga:</b> nenhuma no MVP. Se entrar, com aval e teto de custo por sessão.</li>
+</ul>
+<h3>Pixel art</h3>
+<table>
+<tr><th>Ferramenta</th><th>Preço</th><th>Uso</th></tr>
+<tr><td>Piskel</td><td>Grátis</td><td>Começar aqui</td></tr>
+<tr><td>Pixelorama</td><td>Grátis</td><td>Animação, tilemaps</td></tr>
+<tr><td>Aseprite</td><td>US$ 19,99</td><td>Animação séria</td></tr>
+<tr><td>Pyxel Edit</td><td>US$ 9</td><td>Tilesets</td></tr>
+</table>
+<div class="ft"><span>Deu ruim no dado · brainstorm</span><span>13</span></div>
+</div>
+
+<!-- 14 FASES -->
+<div class="pg">
+<div class="hd"><b>DEU RUIM <i>NO DADO!</i></b><span>Fases</span></div>
+<div class="k"><span>13</span>Etapa por etapa</div>
+<h2>Fases e <em>portão</em></h2>
+<table>
+<tr><th>Fase</th><th>Entrega</th><th>Esforço</th></tr>
+<tr><td>0 · fatia</td><td>1 turno completo, arte provisória: entrar → escrever → votar → d20 → camada muda</td><td>M</td></tr>
+<tr><td>0b</td><td>Arte final da ponte + camadas, 20 cartas + 6 complicações, 4 heróis</td><td>G</td></tr>
+<tr><td>1</td><td>Quest de 8 turnos, reconexão, troca de TV (C), anti-troll, sons, turno final, turno em equipe, 2º lugar, dados do pôster</td><td>G</td></tr>
+<tr><td>2</td><td>Playtest 4–6 amigos × 3 sessões; pôster final; objetivos secretos</td><td>M</td></tr>
+<tr><td>3</td><td>IA local + Piper TTS, só se a fase 2 bater as metas</td><td>M</td></tr>
+<tr><td>4</td><td>Cenas 2–4, +20 cartas, +2 heróis, modo Stream, Redis</td><td>G</td></tr>
+</table>
+<h3>Portão da fatia vertical</h3>
+<div class="grid g2">
+<div class="c t"><div class="k">Passa se</div><ul><li>TV e celulares nunca dessincronizam</li><li>clique até a TV &lt; 300 ms no Wi-Fi de casa</li><li>tempo morto mediano &lt; 10 s</li><li>grupo pede outro turno sozinho</li></ul></div>
+<div class="c r"><div class="k">Não passou</div>Anotar o motivo e ajustar o loop antes de gastar o esforço G em arte.</div>
+</div>
+<h3>Métricas de playtest</h3>
+<table>
+<tr><th>Métrica</th><th>Meta</th></tr>
+<tr><td>Tempo morto por turno</td><td>&lt; 10 s (narração medida à parte)</td></tr>
+<tr><td>Turnos com carta usada (maioria 👍)</td><td>&gt; 60%</td></tr>
+<tr><td>"Jogar de novo?" sim</td><td>&gt; 70%</td></tr>
+<tr><td>Duração da partida</td><td>25–35 min</td></tr>
+</table>
+<div class="ft"><span>Deu ruim no dado · brainstorm</span><span>14</span></div>
+</div>
+
+<!-- 15 PLANO -->
+<div class="pg">
+<div class="hd"><b>DEU RUIM <i>NO DADO!</i></b><span>Plano</span></div>
+<div class="k"><span>14</span>Execução nativa, 2 revisões no caminho</div>
+<h2>Plano da <em>fatia</em></h2>
+<table>
+<tr><th>Task</th><th>Entrega</th><th>Prova</th></tr>
+<tr><td>1</td><td>Monorepo + regras do dado</td><td>CD e faixas testadas</td></tr>
+<tr><td>2</td><td>Efeito da carta por resultado</td><td>1 teste por resultado</td></tr>
+<tr><td>3</td><td>Schemas Zod dos eventos</td><td>120 caracteres, emoji, cartas</td></tr>
+<tr><td>4</td><td>Salas e tokens</td><td>Hash, reconexão, timeout de 60 min</td></tr>
+<tr><td>5</td><td>Máquina do turno <span class="tag pv">revisão</span></td><td>Timers, absurdo, 👍, empate, embaralho, narração</td></tr>
+<tr><td>6</td><td>Fastify + Socket.IO <span class="tag pv">revisão</span></td><td>Turno completo pela rede</td></tr>
+<tr><td>7</td><td>Telas TV, jogador, mestre</td><td>Cena muda camada; build ok</td></tr>
+<tr><td>8</td><td>Playwright ponta a ponta</td><td>TV + mestre + 4 jogadores, 1 em WebKit</td></tr>
+</table>
+<p>Plano completo: <code>docs/superpowers/plans/2026-12-16-fatia-vertical.md</code>.</p>
+<h3>Pontos de atenção</h3>
+<ul>
+<li>Jogador cai no meio da votação: não pode travar.</li>
+<li>0 ou 1 resposta: não pode travar.</li>
+<li>Empate: roleta na TV, sorteio no servidor.</li>
+<li>Mesmo jogador em duas abas: a nova substitui a antiga.</li>
+<li>121 caracteres, só espaços, emoji: regras de tamanho claras.</li>
+</ul>
+<div class="ft"><span>Deu ruim no dado · brainstorm</span><span>15</span></div>
+</div>
+
+<!-- 16 PENDÊNCIAS -->
+<div class="pg">
+<div class="hd"><b>DEU RUIM <i>NO DADO!</i></b><span>Pendências</span></div>
+<div class="k"><span>15</span>O que ainda está em aberto</div>
+<h2>Pendências e <em>próximos passos</em></h2>
+<table>
+<tr><th>Pendência</th><th>Por que importa</th></tr>
+<tr><td>Staycloud: CPU, RAM, disco, GPU</td><td>Decide se a IA local é viável</td></tr>
+<tr><td>Busca de marca "DEU RUIM NO DADO!" (INPI)</td><td>Expressão popular; pode não ser registrável sozinha <span class="tag pv">provável</span></td></tr>
+<tr><td>Versão em inglês</td><td>Depois do MVP</td></tr>
+<tr><td>Mockups: lobby, nova TV, roleta, turno em equipe, pôster</td><td>Telas sem referência aprovada</td></tr>
+<tr><td>Checklist de segurança 40 itens</td><td>Antes do 1º deploy público; LGPD: só apelido, sala apagada ao fim</td></tr>
+<tr><td>Licença de fontes pixel e sons</td><td>OFL / CC0 registrados</td></tr>
+</table>
+<h3>Próximos passos</h3>
+<div class="grid g3">
+<div class="c o"><div class="k">01 · agora</div>Executar a fatia vertical (Tasks 1–8) com revisões após 5 e 6.</div>
+<div class="c"><div class="k">02 · portão</div>3 turnos com pessoas reais em rede local.</div>
+<div class="c"><div class="k">03 · depois</div>Mockups que faltam e plano da fase 0b + 1.</div>
+</div>
+<div class="quote">Você escreve. O grupo vota. O dado estraga tudo.</div>
+<div class="ft"><span>Deu ruim no dado · brainstorm</span><span>16</span></div>
+</div>
+
+</body>
+</html>

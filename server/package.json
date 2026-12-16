@@ -1,0 +1,16 @@
+{
+  "name": "@drnd/server",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": { "dev": "tsx watch src/main.ts", "start": "tsx src/main.ts" },
+  "dependencies": {
+    "@drnd/shared": "*",
+    "fastify": "^5.0.0",
+    "@fastify/static": "^8.0.0",
+    "pino": "^9.0.0",
+    "qrcode": "^1.5.4",
+    "socket.io": "^4.8.0"
+  },
+  "devDependencies": { "@types/qrcode": "^1.5.5", "socket.io-client": "^4.8.0", "tsx": "^4.19.0" }
+}

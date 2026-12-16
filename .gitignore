@@ -1,0 +1,12 @@
+node_modules
+dist
+.env
+.env.*
+e2e/out
+test-results
+playwright-report
+
+# fora do repositório
+docs/FableDeck-Proposta.pdf
+docs/proposta.html
+docs/ref/logo-fabledeck.jpg
