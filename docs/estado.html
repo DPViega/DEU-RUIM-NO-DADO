@@ -63,7 +63,7 @@ img.ref{width:100%;border-radius:2mm;border:1px solid var(--line);display:block}
 </div>
 <div class="meta">
 <div><div class="k">Atualizado</div>16/12/2026</div>
-<div><div class="k">Código</div>6 commits no GitHub</div>
+<div><div class="k">Código</div>7 commits no GitHub</div>
 <div><div class="k">Testes</div>63 unitários + e2e em 3 tamanhos de TV</div>
 <div><div class="k">Fase</div>Fatia pronta · playtest pendente</div>
 </div>
@@ -77,8 +77,8 @@ img.ref{width:100%;border-radius:2mm;border:1px solid var(--line);display:block}
 <p class="lead">As telas do jogo ainda são rascunho de propósito: o plano manda provar a diversão antes da arte. A fatia vertical está pronta, os mockups da direção visual existem e a estrutura de missões foi decidida. O que trava a fase 1 é <b>o playtest com 3 turnos e gente real</b>.</p>
 <div class="grid g3">
 <div class="c t"><div class="k">Pronto</div><div class="big t">8</div>áreas: regras do dado, salas, turno completo, tempo real e segurança, QR do mestre protegido, TV em 3 tamanhos, testes, bots.</div>
-<div class="c o"><div class="k">Rascunho ou só no papel</div><div class="big">6</div>áreas: cena da ponte, tela de início, lobby, situações e narração, painel do mestre, visual (mockups).</div>
-<div class="c r"><div class="k">Não existe no código</div><div class="big r">8</div>áreas: missões, corações, heróis, 16 cartas, complicações, fim de partida, som e animação, troca de TV.</div>
+<div class="c o"><div class="k">Rascunho ou só no papel</div><div class="big">7</div>áreas: cena da ponte, tela de início, lobby, situações e narração, painel do mestre, visual (mockups), missão A (rascunho).</div>
+<div class="c r"><div class="k">Não existe no código</div><div class="big r">7</div>áreas: corações, heróis, 16 cartas, complicações, fim de partida, som e animação, troca de TV.</div>
 </div>
 <h3>O que mudou desde a última versão</h3>
 <ul>
@@ -89,6 +89,8 @@ img.ref{width:100%;border-radius:2mm;border:1px solid var(--line);display:block}
 <li><b>Estrutura de missões decidida</b>, com 4 conflitos dos mockups resolvidos.</li>
 <li><b>Ficha de playtest</b> pronta em <code>docs/PLAYTEST.md</code>.</li>
 <li><b>Plataforma fechada:</b> web primeiro (TV e celular no navegador, sem instalar). PWA do host depois; Tauri só com gatilho.</li>
+<li><b>Corações e missão única fechados:</b> −1 só em 1 natural, falha abaixo de CD−3 ou quando a cena mandar; com 1 missão, vota-se só a duração.</li>
+<li><b>Missão A em rascunho</b> (<code>docs/missoes/</code>), com 4 ajustes antes de aprovar.</li>
 <li><b>Cenas fechadas:</b> PNGs em camadas alinhadas no PixelLab, nunca imagem única. Prova só com a ponte.</li>
 </ul>
 <h3>O que ainda não dá</h3>
@@ -119,8 +121,8 @@ img.ref{width:100%;border-radius:2mm;border:1px solid var(--line);display:block}
 <tr><td>Tela de início e lobby</td><td><span class="tag pv st">rascunho</span></td><td>Título, 2 botões, código, QR e nomes. Sem logo, herói nem missão.</td></tr>
 <tr><td>Situações e narração</td><td><span class="tag pv st">rascunho</span></td><td>8 situações fixas e frases prontas. IA mestre na fase 3.</td></tr>
 <tr><td>Painel do mestre</td><td><span class="tag pv st">rascunho</span></td><td>Funciona; mostra nome técnico da etapa ("reveal").</td></tr>
-<tr><td>Missões</td><td><span class="tag sp st">falta</span></td><td>Formato decidido (dados, locais reutilizáveis, desvios); nenhuma escrita.</td></tr>
-<tr><td>Corações</td><td><span class="tag sp st">falta</span></td><td>5 corações decididos; regra de perda em aberto.</td></tr>
+<tr><td>Missões</td><td><span class="tag pv st">rascunho</span></td><td>Formato decidido; missão A escrita, aguardando aprovação.</td></tr>
+<tr><td>Corações</td><td><span class="tag sp st">falta</span></td><td>5 corações e regra de perda decididos; nada no código.</td></tr>
 <tr><td>Cartas · complicações · heróis</td><td><span class="tag sp st">4/20 · 0/6 · 0/4</span></td><td>Heróis canônicos: Grik, Bramble, Sir Pipsqueak, Bloop.</td></tr>
 <tr><td>Fim de partida, som, animação</td><td><span class="tag sp st">falta</span></td><td>Sem chefe final, vencedor, áudio nem carta voando.</td></tr>
 <tr><td>Troca de TV · publicação</td><td><span class="tag sp st">falta</span></td><td>Regras aprovadas; sem servidor na staycloud nem checklist de 40 itens.</td></tr>
@@ -264,12 +266,13 @@ img.ref{width:100%;border-radius:2mm;border:1px solid var(--line);display:block}
 <li><b>👍/👎 escondido</b> até a revelação (já é assim no código).</li>
 <li><b>Pato Rei:</b> "O rei exige uma reverência de respeito."</li>
 </ul>
-<h3>Em aberto (decidir com dados do playtest)</h3>
+<h3>Fechado depois</h3>
 <table>
-<tr><th>Ponto</th><th>Proposta</th></tr>
-<tr><td>Votar 3 missões com só 1 pronta</td><td>Mostrar as que existirem; com 1, pular a votação.</td></tr>
-<tr><td>Perda de coração</td><td>Falha −1, "deu ruim" −2. Na CD 12 a perda média é ~0,45 por turno: ~3,6 em 8 turnos e ~5,4 em 12. A longa precisa de 7 corações ou cura.</td></tr>
-<tr><td>Duração</td><td>Turno ≈ 2,5–3 min: curta ≈ 20–25 min, longa ≈ 30–36 min.</td></tr>
+<tr><th>Ponto</th><th>Decisão</th></tr>
+<tr><td>Perda de coração</td><td>−1 só em 1 natural, falha abaixo de CD−3, ou quando a cena mandar. Sucesso com custo nunca tira.</td></tr>
+<tr><td>Só 1 missão pronta</td><td>Pula a votação de missão; o grupo vota só a duração, 8 ou 12. Com 3 missões, a votação 1 de 3 liga sozinha.</td></tr>
+<tr><td>Cenas e lutas</td><td>2D pixel em camadas, NPC grande por cima, sem 3D. Luta = turno de cena; chefão = turno em equipe.</td></tr>
+<tr><td>Missão A</td><td>Rascunho em <code>docs/missoes/</code>, aguardando aprovação (4 ajustes antes).</td></tr>
 </table>
 <div class="ft"><span>Deu ruim no dado · estado</span><span>11</span></div>
 </div>

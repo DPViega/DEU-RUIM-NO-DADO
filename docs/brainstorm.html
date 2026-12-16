@@ -76,6 +76,7 @@ img.ref{width:100%;border-radius:2mm;border:1px solid var(--line);display:block}
 <div>Ideias novas<span>08</span></div><div>Plano da fatia vertical<span>15</span></div>
 <div>Sala e troca de TV<span>09</span></div><div>Pendências e próximos passos<span>16</span></div>
 <div>Decisão fechada: plataforma<span>17</span></div><div>Decisões fechadas: missões e cenas<span>18</span></div>
+<div>Cenas, personagens e lutas<span>19</span></div><div></div>
 </div>
 <h3>Como ler as marcas de confiança</h3>
 <p><span class="tag ok">certeza</span> evidência sólida &nbsp; <span class="tag pv">provável</span> inferência forte &nbsp; <span class="tag sp">suposição</span> falta informação &nbsp; <span class="tag mine">decisão do plano</span> escolha nossa, revisável</p>
@@ -519,12 +520,44 @@ img.ref{width:100%;border-radius:2mm;border:1px solid var(--line);display:block}
 <tr><td>👍/👎</td><td>Sem contador antes da revelação.</td></tr>
 <tr><td>Pato Rei</td><td>"O rei exige uma reverência de respeito." A outra versão só num futuro modo +16.</td></tr>
 </table>
-<h3>Ainda em aberto <span class="tag mine">decisão do plano</span></h3>
+<h3>Fechado depois <span class="tag ok">decidido</span></h3>
 <ul>
-<li><b>Voto de missão com só 1 pronta:</b> mostrar as que existirem; com 1, pular a votação.</li>
-<li><b>Perda de coração:</b> proposta falha −1, "deu ruim" −2. Na CD 12 a perda média é ~0,45 por turno: ~3,6 em 8 turnos, ~5,4 em 12. A longa precisa de ~7 corações ou cura. Decidir com os números do playtest.</li>
+<li><b>Corações:</b> 5 ficam. −1 só em 1 natural, falha abaixo de CD−3, ou quando a cena mandar. Sucesso com custo nunca tira coração.</li>
+<li><b>Com 1 missão só:</b> pula a votação de missão, mostra a carta única e o grupo vota só a duração (8 ou 12). Com 3 missões, a votação 1 de 3 liga sozinha.</li>
 </ul>
 <div class="ft"><span>Deu ruim no dado · brainstorm</span><span>18</span></div>
+</div>
+
+<!-- 19 CENAS E LUTAS -->
+<div class="pg">
+<div class="hd"><b>DEU RUIM <i>NO DADO!</i></b><span>Decisão fechada</span></div>
+<div class="k"><span>18</span>Fechada em 16/12/2026</div>
+<h2>Cenas, personagens<br>e <em>lutas</em></h2>
+<p class="lead">Fundo 2D ilustrado com NPC grande por cima, sem mapa explorável e sem personagem andando. Em pixel art.</p>
+<div class="grid g3">
+<div class="c t"><div class="k">Cena</div>PNGs em camadas alinhadas: fundo, clima, estado do local (ponte intacta, rachada, quebrada), props. O estado do jogo troca a camada.</div>
+<div class="c t"><div class="k">Personagens</div>Sprites pixel com expressões (Pato calmo, furioso, curioso; heróis; NPCs). PixelLab gera, Piskel/Aseprite limpa com a paleta do DESIGN.md.</div>
+<div class="c o"><div class="k">Luta</div>Não é sistema separado: turno de cena com texto + carta, voto, d20 no servidor, camada mudando e coração se mexendo. Chefão final = turno em equipe.</div>
+</div>
+<div class="quote">Só 2D pixel no MVP. 3D quebra o sistema de camadas e custa dias por cena.</div>
+<h3>Ordem</h3>
+<div class="flow">
+<div><b>01</b>Portão do playtest</div>
+<div><b>02</b>Ponte em camadas (prova do pipeline)</div>
+<div><b>03</b>Missão A aprovada e implementada</div>
+<div><b>04</b>Taverna, caverna, salão</div>
+<div><b>05</b>Missões B e C nos mesmos locais</div>
+</div>
+<h3>Primeira missão: O Pato Cobrou Pedágio</h3>
+<p>Rascunho em <code>docs/missoes/A-pato-cobrou-pedagio.md</code>, aguardando aprovação. Ponte → Taverna → Caverna → Salão do Pato Rei, 8 ou 12 turnos, 3 desvios (vender peixe, lavar a louça, coral do eco) e 3 finais.</p>
+<table>
+<tr><th>Antes de aprovar</th><th>Por quê</th></tr>
+<tr><td>Desvio substitui o turno que a própria consequência usa</td><td>O desvio 1 apaga o turno 3, que é o do carimbo (o objetivo)</td></tr>
+<tr><td>Lista canônica de perícias</td><td>Código, plano e missão usam três listas diferentes</td></tr>
+<tr><td>Coração extra por cena</td><td>Definir se a tabela soma à regra geral ou não</td></tr>
+<tr><td>"Vantagem" e rodízio do turno 8</td><td>Mecânicas citadas que ainda não existem</td></tr>
+</table>
+<div class="ft"><span>Deu ruim no dado · brainstorm</span><span>19</span></div>
 </div>
 
 </body>

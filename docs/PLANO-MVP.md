@@ -44,7 +44,7 @@ Objetivo do MVP: responder UMA pergunta: **o loop diverte?** Tudo que não ajuda
 
 Atributos: Força, Destreza, Constituição, Inteligência, Sabedoria, Carisma (−1 a +3 no MVP).
 Perícias (lista fechada): Atletismo, Acrobacia, Furtividade, Prestidigitação, Arcanismo, Investigação, Percepção, Intuição, Enganação, Persuasão, Intimidação, Atuação.
-HP do grupo: 5 corações. Zerou = missão falhou, com cena final cômica.
+HP do grupo: 5 corações (confirmado em 16/12/2026). −1 só em 1 natural, em falha abaixo de CD−3, ou quando a cena mandar. Sucesso com custo nunca tira coração sozinho. Zerou = missão falhou, mesmo antes do turno final, com cena final cômica.
 
 ## Catálogo de efeitos (exemplo: cena "Ponte")
 
@@ -196,10 +196,12 @@ Registradas no log (pino), sem dado pessoal:
 
 Proposta técnica (revisável): `shared/content/locations/<id>.json` (camadas e vagas de NPC do local) e `shared/content/missions/<id>.json` (referencia locais por id e traz objetivo, NPCs, situações, desvios e final), validados com Zod no servidor ao carregar. A missão nunca inventa camada: só usa as que o local declara.
 
-Pontos em aberto (decidir com dados do playtest):
-- **Votação de 3 com só 1 missão:** enquanto existirem menos de 3, a TV mostra as que houver; com 1 só, pula a votação.
-- **Quanto cada resultado tira de coração.** Proposta: falha −1, "deu ruim" −2, resto 0. Na CD 12 isso dá perda média de ~0,45 coração por turno: ~3,6 em 8 turnos e ~5,4 em 12. A longa precisa de mais corações (ex.: 7) ou de cura, senão quase sempre termina em derrota.
-- **Duração:** turno medido na fatia ≈ 2,5–3 min. Curta ≈ 20–25 min, longa ≈ 30–36 min (borda da meta de 25–35 min).
+Fechado em 16/12/2026:
+- **Corações:** os 5 corações ficam. −1 só em 1 natural, em falha abaixo de CD−3, ou quando a cena mandar. Sucesso com custo nunca tira coração sozinho. Um 1 natural que também é falha conta uma vez só.
+- **Com 1 missão só:** pula a votação de missão, mostra a carta única e o grupo vota só a duração (8 ou 12 turnos). Com 3 missões prontas, a votação 1 de 3 liga sozinha.
+- **Duração estimada:** turno ≈ 2,5–3 min; curta ≈ 20–25 min, longa ≈ 30–36 min. Conferir no playtest.
+
+Primeira missão: rascunho em `docs/missoes/A-pato-cobrou-pedagio.md`, aguardando aprovação, com 5 pontos de revisão no fim do arquivo.
 
 ### Os 4 conflitos dos mockups
 1. **Corações ficam.** Vida do grupo = 5 corações (já estava neste plano). Zerou = missão falhou, mesmo antes do turno final.
@@ -210,3 +212,14 @@ Pontos em aberto (decidir com dados do playtest):
 ### Portão e testes
 - Critério extra do portão aprovado: carta usada (maioria 👍) em pelo menos 2 de 3 turnos.
 - TV testada no e2e em 1280×720, 1920×1080 e 3840×2160 (placar visível e nada cortado na área do turno). Feito em 16/12/2026.
+
+## Cenas, personagens e lutas (decisão fechada em 16/12/2026)
+
+- Referência de formato: fundo 2D ilustrado com NPC grande por cima, sem mapa explorável e sem personagem andando. Mesmo caminho, em pixel art.
+- **Cena** = PNGs em camadas alinhadas: fundo, clima, estado do local (ponte intacta/rachada/quebrada), props. O estado do jogo troca a camada.
+- **Personagens** = sprites pixel com expressões (Pato calmo/furioso/curioso, heróis, NPCs), gerados no PixelLab e limpos no Piskel/Aseprite com a paleta do DESIGN.md.
+- **Luta não é sistema separado:** é um turno de cena com texto livre + carta, votação, d20 no servidor, camada mudando e coração se mexendo. Chefão final = turno em equipe.
+- **Só 2D pixel no MVP, nada de 3D:** 3D quebra o sistema de camadas e custa dias por cena.
+- Prova primeiro só com a cena da ponte, depois do portão do playtest.
+
+Pendente antes de escrever missões: uma lista canônica de perícias. Hoje há três versões diferentes: `shared/src/skills.ts`, a seção "Regra do dado" deste arquivo e o rascunho da missão A.
