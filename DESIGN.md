@@ -58,6 +58,8 @@ Cor nunca é o único sinal: toda carta mostra também ícone e nome do tipo.
 - Grade base 16px. Escala inteira (2x, 3x, 4x). `image-rendering: pixelated`.
 - Cena = base fixa + camadas ligáveis do catálogo de efeitos (clima, estado, humor do NPC, objetos).
 - Arte final de camadas sai de UMA base editada (Piskel/Aseprite), nunca de imagens de IA separadas.
+- Fase 0b (decidido 16/12/2026): PixelLab gera rascunhos de heróis, Pato (calmo/furioso/assustado), 20 ícones de carta e variantes da ponte **por inpainting sobre a mesma base** (inteira → rachada → quebrada, chuva, baú). Plano grátis só para teste de estilo; plano pago (1 mês) só depois do portão da fatia. Limpeza final em Piskel/Aseprite: grade 16 px, alinhamento de camadas e paleta deste arquivo. A IA gera, o humano trava o estilo.
+- Antes de usar: conferir nos termos do PixelLab a licença comercial do plano usado e registrar no item 29 da checklist. Chave de API fica só em `.env`, nunca no repositório.
 
 ## Heróis (ref.: `docs/ref/herois-10.webp`)
 
