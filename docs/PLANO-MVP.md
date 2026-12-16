@@ -120,6 +120,7 @@ Atualizado em 16/12/2026 (substitui a tabela anterior; mesma ordem do brainstorm
 |---|---|---|
 | 0 · fatia | 1 turno completo, arte provisória. **Feito.** Falta o portão (playtest) | M |
 | 0b | Palco em tela cheia (estilo cena 2D: NPC à esquerda, pergaminho, grupo embaixo, HUD). Ponte em camadas PNG (PixelLab + limpeza Piskel/Aseprite) com Pato e Pescador. Kit de interface: pergaminho, corações, impacto, d20, carta voando. 20 cartas + 6 complicações, 4 heróis | G |
+| 1 · primeiro | **Mestre IA** (antes da arte): turno roda sem mestre humano, Gemini narra e fala, bot de regras é o fallback. Plano: `docs/superpowers/plans/2026-12-16-mestre-ia.md`. Depois, novo playtest | M |
 | 1 | 1 missão completa em dados (desvios, curta 8 / longa 12, 5 corações), voto de missão no lobby, reconexão, troca de TV (C), anti-troll, sons, turno final, turno em equipe, 2º lugar, botão "Começar" na TV (tela cheia + Wake Lock + áudio) | G |
 | 2 | Playtest 4–6 amigos × 3 sessões; pôster final; objetivos secretos; PWA do host; mais missões nos mesmos locais | M |
 | 3 | IA local como mestre + Piper TTS (só se a fase 2 divertir) | M |
@@ -276,3 +277,36 @@ Lacunas que seguem como nota:
   - Pescador e barraca já vêm da missão A.
 - **Missão C e palavrão:** a piada depende do filtro anti-troll da fase 1. Em sala livre, o Eco repete com "piii" em cima da palavra.
 - **Locais futuros:** nenhum é antecipado. Todos esperam a fase 2 ou uma missão que exija o local.
+
+## Mestre IA (decisão fechada em 16/12/2026)
+
+Motivo: no playtest de 16/12/2026, o único turno registrado teve **83 s de tempo morto** com mestre humano (`deadMs: 83130`, `narrateMs: 23351`). Esperar o mestre trava o ritmo. O mestre humano valeu só para a fatia. Agora o jogo funciona como uma cena 2D de verdade, em que ninguém fica de fora escolhendo perícia.
+
+- **Ordem:** o mestre IA é o primeiro item da fase 1, antes da arte. Depois dele, o playtest é refeito e medido. Plano de implementação: `docs/superpowers/plans/2026-12-16-mestre-ia.md`.
+- **Mestres:**
+  - `RuleMaster`: bot de regras, sempre disponível, sem IA. É o fallback.
+  - `GeminiMaster`: agora, pela API do Gemini, por decisão do Filipe.
+  - `OllamaMaster`: depois, rodando na staycloud.
+  - Os três seguem o mesmo contrato Zod em `shared/`. A troca é feita por `MASTER=rules|gemini|ollama` e `VOICE=none|gemini|piper`.
+- **Uma chamada de texto por turno.** Ela sai quando a votação fecha e tem prazo até o início da rolagem. Devolve a perícia e as narrações das 6 faixas. Quando o dado cai, o servidor só escolhe a faixa, sem esperar nova chamada.
+- **Voz:** sai depois do dado. Narrador e Pato têm vozes diferentes. O prazo é 6 s; se estourar, fica só o texto no pergaminho. Falas fixas ficam em cache em disco: abertura, situações da missão, 1 e 20 naturais e as frases-modelo.
+- **Perícia sem IA (fallback):** as perícias sugeridas pelo turno somam 2 pontos por palavra-chave encontrada, e as outras somam 1. O texto é comparado sem acento. Em empate, vence a primeira sugerida. Nada é sorteado.
+- **Falhas:**
+  - Prazo estourado, JSON inválido ou erro da API: entra o `RuleMaster`.
+  - 3 falhas seguidas: a sala fica só no `RuleMaster` até o fim da partida.
+  - Teto de tokens atingido: só `RuleMaster` e áudio em cache.
+  - Sem chave: só `RuleMaster`.
+- **Logs:** `master_call` e `match_cost` registram tempo e tokens. Nunca registram o texto das respostas nem a chave.
+- **Mestre humano** sai do fluxo normal. A tela do mestre vira debug (pausar, pular, esconder resposta) e só aparece com `?debug=1`. A TV ganha o botão "Começar".
+
+Travas (Filipe, 16/12/2026):
+1. A perícia trava no início da rolagem. Se o Gemini responder depois, entrega só as narrações e não muda a perícia.
+2. No plano grátis, o Gemini recebe só nome de herói, nunca o nome real do jogador. Antes de abrir ao público, a cobrança fica ativada no projeto Google e a tela mostra um aviso de IA (itens 20 e 30 da checklist).
+3. O tempo morto é medido em duas partes: espera do sistema (`systemWaitMs`) e tempo do autor pensando antes de rolar (`rollThinkMs`). O critério do portão é a mediana de `systemWaitMs` abaixo de 10 s.
+
+Dado, CD, corações, flags e desvios nunca vêm da IA. A chave fica só no `.env` do servidor, nunca com prefixo `VITE_`.
+
+Latência esperada:
+- Texto: cerca de 1 a 4 s, escondido na revelação. [PROVÁVEL]
+- Voz: cerca de 3 a 6 s depois do dado. [SUPOSIÇÃO]
+- O spike da Tarefa 0 mede os dois antes de codar.
