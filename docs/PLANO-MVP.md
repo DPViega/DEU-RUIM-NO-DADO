@@ -49,6 +49,8 @@ HP do grupo: 5 corações (confirmado em 16/12/2026). −1 só em 1 natural, em 
 
 ## Catálogo de efeitos (exemplo: cena "Ponte")
 
+Atualizado em 16/12/2026 para a lista de camadas que a missão A usa (ver "Palco e cenários").
+
 ```json
 {
   "scene": "bridge",
@@ -56,8 +58,12 @@ HP do grupo: 5 corações (confirmado em 16/12/2026). −1 só em 1 natural, em 
   "layers": {
     "weather": ["clear", "rain", "fog"],
     "bridge": ["intact", "cracked", "broken"],
-    "npc_mood": ["calm", "angry", "scared", "asleep"],
-    "props": ["chest", "goblin", "hole"]
+    "gate": ["closed", "open"],
+    "props": ["toll_sign", "backpack_in_river", "fish_stall"]
+  },
+  "npcSlot": {
+    "duck": ["calm", "curious", "angry"],
+    "fisher": ["calm", "grumpy"]
   }
 }
 ```
@@ -113,7 +119,7 @@ Atualizado em 16/12/2026 (substitui a tabela anterior; mesma ordem do brainstorm
 | Fase | Entrega | Esforço |
 |---|---|---|
 | 0 · fatia | 1 turno completo, arte provisória. **Feito.** Falta o portão (playtest) | M |
-| 0b | Ponte em camadas PNG (PixelLab + limpeza Piskel/Aseprite), 20 cartas + 6 complicações, 4 heróis | G |
+| 0b | Palco em tela cheia (estilo cena 2D: NPC à esquerda, pergaminho, grupo embaixo, HUD). Ponte em camadas PNG (PixelLab + limpeza Piskel/Aseprite) com Pato e Pescador. Kit de interface: pergaminho, corações, impacto, d20, carta voando. 20 cartas + 6 complicações, 4 heróis | G |
 | 1 | 1 missão completa em dados (desvios, curta 8 / longa 12, 5 corações), voto de missão no lobby, reconexão, troca de TV (C), anti-troll, sons, turno final, turno em equipe, 2º lugar, botão "Começar" na TV (tela cheia + Wake Lock + áudio) | G |
 | 2 | Playtest 4–6 amigos × 3 sessões; pôster final; objetivos secretos; PWA do host; mais missões nos mesmos locais | M |
 | 3 | IA local como mestre + Piper TTS (só se a fase 2 divertir) | M |
@@ -227,3 +233,46 @@ Primeira missão: **"O Pato Cobrou Pedágio" aprovada** em 16/12/2026 como conte
 - Prova primeiro só com a cena da ponte, depois do portão do playtest.
 
 Lista canônica de perícias resolvida: vale a do código (`shared/src/skills.ts`).
+
+## Palco e cenários (decisão fechada em 16/12/2026)
+
+Origem: `docs/missoes/locais-e-missoes-B-C.md`.
+
+Decisões do Filipe:
+- **Um palco só, o jogo inteiro:** cena 2D em tela cheia, com NPC grande à esquerda, pergaminho de narração, grupo embaixo, turno, timer e corações. Só as camadas do local mudam. A referência é o palco de jogos de cena 2D como o DungeonBox. Não copiar heróis, missões, nomes nem arte de lá.
+- **Luta não muda de tela:** mesma cena, NPC furioso, carta voando e batendo na cena, d20 grande, coração tremendo e som de impacto. O chefão final é o turno em equipe.
+- **Arte final:** PixelLab a partir dos mockups, com limpeza no Piskel/Aseprite.
+- **Ordem:** primeiro o playtest. Na fase 0b, a prova de arte é só na Ponte. Depois vêm Taverna, Caverna e Salão. O PixelLab pago só entra depois do portão.
+
+Consequências técnicas (registradas para a fase 0b, sem código antes do portão):
+- **A TV muda de layout.** Hoje a cena ocupa uma faixa de 44vh, com o conteúdo embaixo (`client/src/scene/Scene.tsx`). O palco passa a ser o fundo em tela cheia. Votação, revelação e placar viram painéis por cima, com o fundo escurecido. O teste e2e em 720p, 1080p e 4K continua valendo.
+- **Impacto da luta sem arte nova por NPC.** O tremor e o clarão vêm do CSS sobre o sprite atual. Há um sprite genérico de impacto, com 4 quadros, usado por todos os locais.
+- **Tamanho base (proposta, a validar na 0b):** a tela tem 640×360 px de arte, escalada por inteiro: ×2 em 720p, ×3 em 1080p e ×6 em 4K. Sprites ficam na grade de 16 px. No teste grátis do PixelLab, conferir o tamanho máximo de saída. Se não chegar a 640×360, o fundo é montado em partes ou cai para 320×180.
+
+Camadas da Ponte para a missão A:
+- **Ficam:** fundo rio/céu; ponte intacta/rachada/quebrada; clima limpo/chuva/neblina (a chuva é usada pelo d100); cancela fechada/aberta; placa de pedágio; mochila no rio.
+- **Faltavam:** o **Pescador**, NPC do desvio "vender peixe", com 2 expressões, e a **barraca de peixe**. A barraca também serve ao turno longo 4b, "Feirinha da Ponte".
+- **Saem da 0b:** o baú da Ponte (na missão A, o baú está na Caverna) e o Pato molhado (a missão A não usa).
+- **Pato:** calmo, curioso e furioso.
+
+O kit de interface é comum a todos os locais e entra na 0b: moldura do pergaminho (9-slice), coração cheio e vazio, impacto (4 quadros), d20 rolando, carta voando com o ícone da carta e retrato do herói. Corações são do grupo: nada de barra de vida por herói, ao contrário do mockup da ponte.
+
+Aprovado pelo Filipe em 16/12/2026:
+- **Pescador e barraca de peixe entram na 0b.** Também entram o kit de interface comum e o palco em tela cheia, com votação e placar em painéis por cima. A arte de 640×360 vai ser conferida no teste grátis do PixelLab.
+- **Os turnos longos da missão A ficam nos 4 locais.** Os turnos 4b a 7b viram props em locais que já existem:
+  - 4b: Ponte, com a barraca de peixe.
+  - 5b: Caverna, com as pinturas de reverência na parede. Substitui a "Biblioteca do Bramble".
+  - 6b: Caverna, com barco e água.
+  - 7b: Salão, com o banquete.
+- **Herói jogável nunca é NPC nem tema de missão.**
+  - Bramble deixa de ser NPC na missão B e no turno 5b.
+  - A ideia H ("O Julgamento do Grik") morre ou troca de personagem.
+  - O local futuro "Biblioteca do Bramble" e a ideia F só voltam com um dono que não seja herói.
+
+Lacunas que seguem como nota:
+- **Arte nova das missões B e C**, além dos 4 locais:
+  - B: disfarce do Pato como camada por cima dos sprites que já existem, mais o prop "dado viciado aberto".
+  - C: mensageiro com 2 expressões, placa em branco com o texto em HTML por cima, e peixe falante (sai da barraca de peixe).
+  - Pescador e barraca já vêm da missão A.
+- **Missão C e palavrão:** a piada depende do filtro anti-troll da fase 1. Em sala livre, o Eco repete com "piii" em cima da palavra.
+- **Locais futuros:** nenhum é antecipado. Todos esperam a fase 2 ou uma missão que exija o local.

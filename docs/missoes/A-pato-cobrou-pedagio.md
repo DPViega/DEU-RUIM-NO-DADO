@@ -57,10 +57,12 @@ Desvio mantém o objetivo e grava uma consequência no estado. É jogado logo de
 
 ### Missão longa (+4 turnos, inseridos antes do final)
 
-- **4b. Feirinha da Ponte:** comprar um presente para o Pato Rei com 3 moedas e zero bom senso.
-- **5b. Biblioteca do Bramble:** achar o livro "Reverências para Iniciantes" antes que a biblioteca feche (ela fecha quando quer).
-- **6b. Barco do Pescador:** atravessar o rio subterrâneo remando em sincronia. Ninguém sabe sincronia.
-- **7b. Cozinha do Salão:** provar o banquete real sem ser pego pelo chef-pato.
+Aprovado em 16/12/2026: cada turno longo usa um dos 4 locais com 1 prop a mais, sem local novo.
+
+- **4b. Feirinha da Ponte** (Ponte + barraca de peixe): comprar um presente para o Pato Rei com 3 moedas e zero bom senso.
+- **5b. Pinturas da Caverna** (Caverna + pinturas na parede): decifrar nas paredes como se faz uma reverência antes que o Eco apague as pinturas repetindo "apaga". Substitui a "Biblioteca do Bramble": herói jogável nunca é NPC.
+- **6b. Barco do Pescador** (Caverna + barco e água): atravessar o rio subterrâneo remando em sincronia. Ninguém sabe sincronia.
+- **7b. Cozinha do Salão** (Salão + banquete): provar o banquete real sem ser pego pelo chef-pato.
 
 ## 3. Formato de dados (proposta, validar no código)
 
