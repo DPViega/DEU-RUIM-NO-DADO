@@ -103,7 +103,7 @@ test('metrics split author thinking from system wait', () => {
   g.at(1_000); g.adv(TIMES.revealNoCard);      // rolagem abre em 6 s
   g.at(14_000); g.m.roll('p0');                 // autor pensou 8 s
   g.at(16_000); g.m.acceptVoice(g.voices[0].key, { hash: 'a'.repeat(64), ms: 4_000 }); // voz 2 s depois do texto
-  g.adv(TIMES.result);
+  g.m.tick();                                   // resultado acaba em 16 s
   g.m.skip();
   expect(g.metrics[0].rollThinkMs).toBe(8_000);
   expect(g.metrics[0].systemWaitMs).toBe(8_000); // revelação sem carta 6 s (abriu em t=0) + resultado 2 s; voz chegou junto com a narração
