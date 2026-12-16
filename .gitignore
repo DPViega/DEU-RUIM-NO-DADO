@@ -11,3 +11,7 @@ docs/FableDeck-Proposta.pdf
 docs/proposta.html
 docs/ref/logo-fabledeck.jpg
 docs/playtest.log
+
+# cache de áudio gerado (vozes)
+server/cache/
+!.env.example

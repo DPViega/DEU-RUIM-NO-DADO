@@ -1,12 +1,16 @@
 import { randomInt } from 'node:crypto';
+import { createReadStream, existsSync } from 'node:fs';
+import { join } from 'node:path';
 import { networkInterfaces } from 'node:os';
 import Fastify from 'fastify';
 import { Server, type Socket } from 'socket.io';
 import QRCode from 'qrcode';
 import { ZodError, type ZodType } from 'zod';
-import { CardUsedVote, DmSkill, Empty, GmJoin, RoomJoin, TurnSubmit, TurnVote } from '@drnd/shared';
+import { CardUsedVote, Empty, GmJoin, RoomJoin, TurnSubmit, TurnVote, type Master, type Voice } from '@drnd/shared';
+import { createRouter, type MasterRouter } from './master/router';
+import { isAudioHash } from './master/voice-cache';
 import { RoomError, RoomStore } from './rooms';
-import { TurnError, TurnMachine } from './turn';
+import { TIMES, TurnError, TurnMachine } from './turn';
 
 export type AppOpts = {
   now?: () => number; rand?: (min: number, max: number) => number; logger?: boolean;
@@ -14,6 +18,14 @@ export type AppOpts = {
   publicUrl?: string;
   /** Origens permitidas no Socket.IO. Vazio = só mesma origem (proxy do Vite ou mesmo domínio). */
   corsOrigins?: string[];
+  /** Mestre externo (Gemini/Ollama). Sem ele, só o mestre de regras. */
+  master?: Master | null;
+  /** Voz externa (ElevenLabs/Piper). Sem ela, só texto no pergaminho. */
+  voice?: Voice | null;
+  /** Teto por sala: tokens de texto e caracteres de voz. */
+  caps?: { tokens: number; chars: number };
+  /** Pasta do cache de áudio servido em /audio/:hash. */
+  audioDir?: string;
 };
 
 type SockData = { code?: string; playerId?: string; gm?: boolean; hits?: number; window?: number };
@@ -41,6 +53,8 @@ export async function buildApp(opts: AppOpts = {}) {
   });
   const rooms = new RoomStore(now);
   const games = new Map<string, TurnMachine>();
+  const routers = new Map<string, MasterRouter>();
+  const caps = opts.caps ?? { tokens: 60_000, chars: 20_000 };
   const last = new Map<string, string>();
   const createdBy = new Map<string, number[]>();
 
@@ -60,6 +74,13 @@ export async function buildApp(opts: AppOpts = {}) {
   };
 
   fastify.get('/health', async () => ({ ok: true }));
+  fastify.get<{ Params: { hash: string } }>('/audio/:hash', async (req, reply) => {
+    const { hash } = req.params;
+    if (!isAudioHash(hash)) return reply.code(400).send({ error: 'INVALID' });
+    const file = opts.audioDir && join(opts.audioDir, `${hash}.mp3`);
+    if (!file || !existsSync(file)) return reply.code(404).send({ error: 'NOT_FOUND' });
+    return reply.header('cache-control', 'public, max-age=31536000, immutable').type('audio/mpeg').send(createReadStream(file));
+  });
   fastify.post('/rooms', async (req, reply) => {
     const t = now();
     const hits = (createdBy.get(req.ip) ?? []).filter((x) => t - x < 60_000);
@@ -68,10 +89,24 @@ export async function buildApp(opts: AppOpts = {}) {
     let created: { code: string; hostToken: string };
     try { created = rooms.create(); } catch { return reply.code(503).send({ error: 'SERVER_FULL' }); }
     const { code, hostToken } = created;
-    games.set(code, new TurnMachine({
+    const router = createRouter({
+      room: code, master: opts.master ?? null, voice: opts.voice ?? null, caps,
+      log: (o) => fastify.log.info(o),
+    });
+    routers.set(code, router);
+    const g: TurnMachine = new TurnMachine({
       now, rand,
       onMetrics: (m) => fastify.log.info({ msg: 'turn_metrics', room: code, ...m }),
-    }));
+      // Prazo do texto: até o fim da rolagem; depois da perícia travar, só narrações entram.
+      requestPlan: (key, input) => { void router.plan(key, input, TIMES.reveal + TIMES.roll, (k, out) => { g.acceptPlan(k, out); broadcast(code); }); },
+      requestVoice: opts.voice
+        ? (key, narration, npcLine) => {
+            void router.speak(key, [{ speaker: 'narrador', text: narration }, { speaker: 'pato', text: npcLine }],
+              (k, clip) => { g.acceptVoice(k, clip); broadcast(code); });
+          }
+        : undefined,
+    });
+    games.set(code, g);
     // Produção: PUBLIC_URL. Dev: origem da página que criou a sala (a TV), com localhost trocado pelo IP da rede.
     const origin = typeof req.headers.origin === 'string' ? req.headers.origin : `${req.protocol}://${req.headers.host}`;
     let base: string;
@@ -89,7 +124,7 @@ export async function buildApp(opts: AppOpts = {}) {
     }
   }, 250);
   const sweeper = setInterval(() => {
-    for (const code of rooms.sweep()) { games.delete(code); last.delete(code); io.in(code).disconnectSockets(true); }
+    for (const code of rooms.sweep()) { routers.get(code)?.finish(); routers.delete(code); games.delete(code); last.delete(code); io.in(code).disconnectSockets(true); }
     const t = now();
     for (const [ip, hits] of createdBy) if (hits.every((x) => t - x >= 60_000)) createdBy.delete(ip);
   }, 60_000);

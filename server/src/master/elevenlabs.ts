@@ -1,0 +1,52 @@
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import type { Voice, VoiceLine, VoiceResult } from '@drnd/shared';
+import { audioHash, mp3Ms } from './voice-cache';
+
+export type Cast = Record<string, { voiceId: string; style?: string }>;
+type Opts = { apiKey: string; model: string; cast: Cast; cacheDir: string; fetch?: typeof fetch };
+
+/**
+ * Vozes do ElevenLabs. Cada fala usa a voz do personagem no elenco (server/content/cast.json).
+ * Fala por fala vai para o cache em disco; a cena junta as falas num MP3 só (frames MP3 concatenam).
+ */
+export class ElevenLabsVoice implements Voice {
+  name: string;
+  constructor(private o: Opts) { this.name = `elevenlabs:${o.model}`; mkdirSync(o.cacheDir, { recursive: true }); }
+
+  async speak(lines: VoiceLine[], signal: AbortSignal): Promise<VoiceResult> {
+    const parts: Buffer[] = [];
+    const hashes: string[] = [];
+    let chars = 0;
+    for (const l of lines) {
+      const voiceId = this.o.cast[l.speaker]?.voiceId;
+      const text = l.text.trim();
+      if (!voiceId || !text) continue;
+      const h = audioHash(this.o.model, voiceId, text);
+      const file = join(this.o.cacheDir, `${h}.mp3`);
+      if (!existsSync(file)) {
+        const res = await (this.o.fetch ?? fetch)(
+          `https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(voiceId)}?output_format=mp3_44100_128`,
+          {
+            method: 'POST',
+            signal,
+            headers: { 'content-type': 'application/json', 'xi-api-key': this.o.apiKey, accept: 'audio/mpeg' },
+            body: JSON.stringify({ text, model_id: this.o.model, language_code: 'pt' }),
+          },
+        );
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        writeFileSync(file, Buffer.from(await res.arrayBuffer()));
+        chars += text.length;
+      }
+      parts.push(readFileSync(file));
+      hashes.push(h);
+    }
+    if (!parts.length) return { clip: null, chars };
+    if (parts.length === 1) return { clip: { hash: hashes[0], ms: mp3Ms(parts[0].length) }, chars };
+    const all = Buffer.concat(parts);
+    const hash = audioHash(this.o.model, 'cena', hashes.join(','));
+    const file = join(this.o.cacheDir, `${hash}.mp3`);
+    if (!existsSync(file)) writeFileSync(file, all);
+    return { clip: { hash, ms: mp3Ms(all.length) }, chars };
+  }
+}
