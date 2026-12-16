@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>DEU RUIM NO DADO! — Estado do projeto</title>
+<style>
+
+:root{--bg:#071A3A;--bg2:#0B2148;--card:#0E2A57;--line:#ffffff1f;--orange:#F28C28;--cream:#FFF3D6;--teal:#1FB5C1;--red:#E8432E;--mut:#c9c3b3}
+@page{size:A4;margin:0}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--cream);font-family:"Segoe UI",system-ui,sans-serif;font-size:9.6pt;line-height:1.5}
+.pg{width:210mm;height:297mm;position:relative;overflow:hidden;padding:24mm 16mm 18mm;break-after:page;background:radial-gradient(120% 80% at 100% 0%,#0E2A57 0%,var(--bg) 55%)}
+.pg::before{content:"";position:absolute;inset:0;background-image:linear-gradient(var(--line) 1px,transparent 1px);background-size:100% 18mm;opacity:.25;pointer-events:none}
+.hd{position:absolute;top:9mm;left:16mm;right:16mm;display:flex;justify-content:space-between;align-items:center;font:600 7pt Consolas,monospace;letter-spacing:2px;text-transform:uppercase;color:var(--mut)}
+.hd b{color:var(--cream);letter-spacing:1px;font-size:8pt}.hd b i{color:var(--orange);font-style:normal}
+.ft{position:absolute;bottom:8mm;left:16mm;right:16mm;display:flex;justify-content:space-between;font:7pt Consolas,monospace;letter-spacing:2px;color:#ffffff55;text-transform:uppercase}
+.k{font:600 7.5pt Consolas,monospace;letter-spacing:2.5px;text-transform:uppercase;color:var(--mut);margin-bottom:1.5mm}.k span{color:var(--orange);margin-right:3mm}
+h1,h2{font-family:Bahnschrift,"Arial Narrow",sans-serif;font-stretch:condensed;font-weight:700;text-transform:uppercase;line-height:.95;margin:0 0 5mm}
+h2{font-size:30pt}h2 em,h1 em{font-style:normal;color:var(--orange)}h2 u{text-decoration:none;color:var(--teal)}
+h3{font-size:10.5pt;margin:5mm 0 2mm;font-weight:700}
+p{margin:0 0 3mm}.lead{font-size:10.5pt;max-width:165mm}
+.grid{display:grid;gap:3mm;margin:3mm 0}.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
+.c{background:#0E2A57cc;border:1px solid var(--line);border-radius:2mm;padding:3.5mm}
+.c .k{margin-bottom:2mm}.c.o{border-color:var(--orange)}.c.t{border-color:var(--teal)}.c.r{border-color:var(--red)}
+table{width:100%;border-collapse:collapse;margin:2mm 0 4mm;font-size:8.6pt;break-inside:avoid}
+th{font:600 6.8pt Consolas,monospace;letter-spacing:2px;text-transform:uppercase;color:var(--mut);text-align:left;padding:1.5mm 2mm;border-bottom:1px solid var(--orange)}
+td{padding:1.8mm 2mm;border-bottom:1px solid var(--line);vertical-align:top}
+td:first-child{font-weight:600}
+code{font:8pt Consolas,monospace;color:var(--teal)}
+ul{margin:1mm 0 3mm;padding-left:4mm}li{margin:.8mm 0}li::marker{color:var(--orange)}
+.tag{font:700 6.5pt Consolas,monospace;letter-spacing:1px;padding:.4mm 1.6mm;border-radius:1mm;text-transform:uppercase;vertical-align:1px}
+.ok{background:var(--teal);color:var(--bg)}.pv{background:var(--orange);color:var(--bg)}.sp{background:var(--red);color:#fff}.mine{background:var(--cream);color:var(--bg)}
+.quote{border-left:3px solid var(--orange);padding:1mm 0 1mm 4mm;margin:4mm 0;font-weight:600}
+.toc{display:grid;grid-template-columns:1fr 1fr;column-gap:10mm}.toc div{display:flex;justify-content:space-between;padding:1.8mm 0;border-bottom:1px solid var(--line)}.toc span{font:7.5pt Consolas,monospace;color:var(--orange)}
+.cover{padding:0}.cover .img{position:absolute;right:0;top:26mm;width:118mm;height:118mm;background:url(ref/logo-deu-ruim.jpg) center/cover;border-radius:3mm 0 0 3mm;opacity:.95}
+.cover .t{position:absolute;left:16mm;top:156mm;width:170mm}.cover h1{font-size:56pt}
+.cover .meta{position:absolute;left:16mm;right:16mm;bottom:16mm;display:grid;grid-template-columns:repeat(4,1fr);gap:4mm;border-top:1px solid var(--line);padding-top:4mm}
+.cover .meta div{font-size:8pt}.cover .meta .k{margin:0}
+.sw{display:flex;gap:2mm;margin-top:5mm}.sw span{width:11mm;height:6mm;border-radius:1mm;border:1px solid #fff3}
+img.ref{width:100%;border-radius:2mm;border:1px solid var(--line);display:block}
+.cap{font-size:7.8pt;color:var(--mut);margin-top:1.5mm}
+.flow{display:flex;gap:1.5mm;flex-wrap:wrap;margin:3mm 0}.flow div{flex:1;min-width:24mm;background:var(--card);border:1px solid var(--line);border-top:2px solid var(--teal);border-radius:1.5mm;padding:2mm;font-size:8pt}.flow b{display:block;font:700 7pt Consolas,monospace;color:var(--orange)}
+
+.shot{background:#0E2A57;border:1px solid var(--line);border-radius:2mm;padding:2mm}
+.shot img{width:100%;display:block;border-radius:1mm}
+.phones{display:grid;grid-template-columns:repeat(4,1fr);gap:3mm;align-items:start}
+.phones3{grid-template-columns:repeat(3,1fr)}
+.st{display:inline-block;min-width:22mm;text-align:center}
+.big{font-family:Bahnschrift,"Arial Narrow",sans-serif;font-stretch:condensed;font-weight:700;font-size:30pt;line-height:1;color:var(--orange)}
+.big.t{color:var(--teal)}.big.r{color:var(--red)}
+.cover .img{opacity:.9}
+</style>
+</head>
+<body>
+
+<!-- CAPA -->
+<div class="pg cover">
+<div class="hd"><b>DEU RUIM <i>NO DADO!</i></b><span>Estado do projeto · 2026-12</span></div>
+<div class="img" role="img" aria-label="Logo: goblin segurando um d20 com o número 1, Pato amaldiçoado e ponte quebrando"></div>
+<div class="t">
+<div class="k"><span>00</span>Onde estamos de verdade</div>
+<h1>O motor roda.<br><em>A cara ainda não.</em></h1>
+<p class="lead"><b>Um turno inteiro já funciona de ponta a ponta</b>: TV, celulares, mestre, voto, d20 e a ponte mudando. Mas as telas são rascunho de propósito, e ainda não existem tela de início de verdade, arte, heróis, som nem fim de partida.</p>
+</div>
+<div class="meta">
+<div><div class="k">Data</div>16/12/2026</div>
+<div><div class="k">Código</div>4 commits no GitHub + 1 local</div>
+<div><div class="k">Testes</div>63 unitários + 1 ponta a ponta</div>
+<div><div class="k">Fase</div>Fatia vertical pronta · portão parado</div>
+</div>
+</div>
+
+<!-- 02 RESUMO -->
+<div class="pg">
+<div class="hd"><b>DEU RUIM <i>NO DADO!</i></b><span>Resumo</span></div>
+<div class="k"><span>01</span>A verdade primeiro</div>
+<h2>Não é "nada".<br><em>É o esqueleto.</em></h2>
+<p class="lead">A sensação de "não temos nada" é justa para quem olha a tela: parece um protótipo, porque é. O plano aprovado mandou provar a diversão antes de gastar com arte e interface. Esse trabalho está feito. O que travou é o passo seguinte: <b>ninguém jogou ainda com gente de verdade</b>, então o portão não abriu e a interface não começou.</p>
+<div class="grid g3">
+<div class="c t"><div class="k">Pronto</div><div class="big t">6</div>áreas: regras do dado, salas, turno completo, tempo real e segurança, testes, bots.</div>
+<div class="c o"><div class="k">Rascunho</div><div class="big">5</div>áreas: cena da ponte, tela de início, lobby, situações e narração, painel do mestre.</div>
+<div class="c r"><div class="k">Não existe</div><div class="big r">7</div>áreas: heróis, 16 cartas, complicações, fim de partida, som e animação, troca de TV, publicação.</div>
+</div>
+<h3>O que dá para fazer hoje</h3>
+<ul>
+<li>Abrir a TV no PC, entrar pelo QR com 3 a 6 celulares na mesma rede e jogar turnos seguidos.</li>
+<li>Escrever ideia com até 2 cartas, votar sem saber o autor, ver a roleta de desempate, rolar o d20 no celular.</li>
+<li>Ver a ponte rachar ou quebrar e o Pato ficar furioso conforme o resultado.</li>
+<li>Testar sozinho com bots: <code>npm run bots -w server -- --mestre 2</code>.</li>
+</ul>
+<h3>O que não dá</h3>
+<ul>
+<li>Escolher herói, ver arte de verdade, ouvir som, ver a carta voar para a TV.</li>
+<li>Terminar a partida: depois do turno 8 as situações recomeçam do 1, sem vencedor nem placar final.</li>
+<li>Jogar fora da rede de casa: não há servidor publicado.</li>
+</ul>
+<div class="ft"><span>Deu ruim no dado · estado</span><span>02</span></div>
+</div>
+
+<!-- 03 MAPA -->
+<div class="pg">
+<div class="hd"><b>DEU RUIM <i>NO DADO!</i></b><span>Mapa</span></div>
+<div class="k"><span>02</span>Área por área</div>
+<h2>O que <em>existe</em></h2>
+<table>
+<tr><th>Área</th><th>Status</th><th>Como está hoje</th></tr>
+<tr><td>Regras do d20 e CD</td><td><span class="tag ok st">pronto</span></td><td>CD 12, +4 absurdo, −2 carta usada; 6 resultados de crítico a "deu ruim". <code>shared/src/rules.ts</code></td></tr>
+<tr><td>Salas e tokens</td><td><span class="tag ok st">pronto</span></td><td>Código de 4 letras, token de 32 bytes, reconexão pelo celular, sala expira após 60 min parada.</td></tr>
+<tr><td>Turno completo</td><td><span class="tag ok st">pronto</span></td><td>Escrever 60 s → votar 45 s → desempate → revelar → perícia → rolar → resultado → narrar.</td></tr>
+<tr><td>Tempo real e segurança básica</td><td><span class="tag ok st">pronto</span></td><td>Socket.IO, limite de eventos, limite de salas por IP, CORS fechado, entrada validada com Zod.</td></tr>
+<tr><td>Testes</td><td><span class="tag ok st">pronto</span></td><td>63 testes Vitest + 1 teste ponta a ponta com TV, mestre e 4 celulares (Chrome e Safari).</td></tr>
+<tr><td>Bots de teste</td><td><span class="tag ok st">pronto</span></td><td>Jogadores e mestre falsos para testar sozinho.</td></tr>
+<tr><td>Cena da ponte</td><td><span class="tag pv st">rascunho</span></td><td>Retângulos coloridos + emoji de pato. Camadas funcionam; falta a arte.</td></tr>
+<tr><td>Tela de início</td><td><span class="tag pv st">rascunho</span></td><td>Título e 2 botões. Sem logo, sem "como jogar".</td></tr>
+<tr><td>Lobby</td><td><span class="tag pv st">rascunho</span></td><td>Código, QR e lista de nomes. Sem escolha de herói.</td></tr>
+<tr><td>Situações e narração</td><td><span class="tag pv st">rascunho</span></td><td>8 situações fixas e frases prontas por resultado. A IA mestre fica para a fase 3.</td></tr>
+<tr><td>Painel do mestre</td><td><span class="tag pv st">rascunho</span></td><td>Botões funcionais; mostra nomes técnicos como "reveal".</td></tr>
+<tr><td>Cartas</td><td><span class="tag sp st">4 de 20</span></td><td>Machado cego, Nuvem num pote, Elogio exagerado, A ponte tem dono.</td></tr>
+<tr><td>Complicações</td><td><span class="tag sp st">0 de 6</span></td><td>Segundo lugar ainda não vira complicação.</td></tr>
+<tr><td>Heróis</td><td><span class="tag sp st">0 de 4</span></td><td>Grik, Bramble, Sir Pipsqueak e Bloop só existem no documento.</td></tr>
+<tr><td>Fim de partida</td><td><span class="tag sp st">falta</span></td><td>Sem chefe final de verdade, vencedor ou placar final.</td></tr>
+<tr><td>Som, animação da carta</td><td><span class="tag sp st">falta</span></td><td>Nenhum áudio; a carta não voa para a TV.</td></tr>
+<tr><td>Troca de TV (opção C)</td><td><span class="tag sp st">falta</span></td><td>Regras aprovadas, código não feito.</td></tr>
+<tr><td>Publicação e checklist</td><td><span class="tag sp st">falta</span></td><td>Sem servidor na staycloud; checklist de 40 itens não rodada.</td></tr>
+</table>
+<div class="ft"><span>Deu ruim no dado · estado</span><span>03</span></div>
+</div>
+
+<!-- 04 TELAS 1 -->
+<div class="pg">
+<div class="hd"><b>DEU RUIM <i>NO DADO!</i></b><span>Telas hoje</span></div>
+<div class="k"><span>03</span>Prints reais do teste de hoje</div>
+<h2>Início e <em>lobby</em></h2>
+<p class="lead">Estes prints saíram do teste automático rodado hoje. Nada aqui é mockup.</p>
+<div class="shot"><img src="ref/telas/home.png" alt="Tela de início: título laranja, frase e dois botões"></div>
+<p class="cap"><b>Tela de início (1280×720).</b> Só o título, a frase e dois botões. Sem logo, sem explicação, sem clima de jogo.</p>
+<div class="shot" style="margin-top:4mm"><img src="ref/telas/tv-lobby.png" alt="Lobby na TV com código da sala e QR codes"></div>
+<p class="cap"><b>Lobby na TV (1920×1080).</b> Código da sala, QR do jogador e QR do mestre. Mostrar o QR do mestre na TV é um risco: qualquer um vira mestre. A troca de TV resolve.</p>
+<div class="ft"><span>Deu ruim no dado · estado</span><span>04</span></div>
+</div>
+
+<!-- 05 TELAS 2 -->
+<div class="pg">
+<div class="hd"><b>DEU RUIM <i>NO DADO!</i></b><span>Telas hoje</span></div>
+<div class="k"><span>04</span>A TV durante o turno</div>
+<h2>Escrever e <em>votar</em></h2>
+<div class="shot"><img src="ref/telas/tv-write.png" alt="TV no turno 1 com a cena da ponte e a situação"></div>
+<p class="cap"><b>Escrever.</b> Cena, apresentação da ponte e a situação do turno. O placar no rodapé sai cortado em 1080p.</p>
+<div class="shot" style="margin-top:4mm"><img src="ref/telas/tv-vote.png" alt="TV na votação com as ideias anônimas"></div>
+<p class="cap"><b>Votar.</b> Ideias anônimas e embaralhadas. Funciona, mas é texto puro: sem cartas desenhadas nem tensão visual.</p>
+<div class="ft"><span>Deu ruim no dado · estado</span><span>05</span></div>
+</div>
+
+<!-- 06 TELAS 3 -->
+<div class="pg">
+<div class="hd"><b>DEU RUIM <i>NO DADO!</i></b><span>Telas hoje</span></div>
+<div class="k"><span>05</span>Resultado e celulares</div>
+<h2>O dado e o <em>controle</em></h2>
+<div class="shot"><img src="ref/telas/tv-result.png" alt="TV mostrando 19, sucesso total, com a ponte rachada"></div>
+<p class="cap"><b>Resultado.</b> 19, sucesso total com a carta Machado cego: duas tábuas racham. A camada muda, mas o número aparece seco, sem rolagem animada.</p>
+<div class="phones" style="margin-top:4mm">
+<div><div class="shot"><img src="ref/telas/cel-join.png" alt="Celular: entrar na sala"></div><p class="cap">Entrar: apelido e botão.</p></div>
+<div><div class="shot"><img src="ref/telas/cel-write.png" alt="Celular: escrever a ideia com cartas"></div><p class="cap">Escrever: situação, 4 cartas, texto.</p></div>
+<div><div class="shot"><img src="ref/telas/cel-vote.png" alt="Celular: votar"></div><p class="cap">Votar: lista de ideias.</p></div>
+<div><div class="shot"><img src="ref/telas/cel-result.png" alt="Celular: resultado"></div><p class="cap">Resultado: só o texto.</p></div>
+</div>
+<div class="ft"><span>Deu ruim no dado · estado</span><span>06</span></div>
+</div>
+
+<!-- 07 MESTRE + PROBLEMAS -->
+<div class="pg">
+<div class="hd"><b>DEU RUIM <i>NO DADO!</i></b><span>Telas hoje</span></div>
+<div class="k"><span>06</span>Painel do mestre e o que os prints mostram</div>
+<h2>Mestre e <em>defeitos</em></h2>
+<div class="grid" style="grid-template-columns:46mm 46mm 1fr;align-items:start">
+<div><div class="shot"><img src="ref/telas/gm-lobby.png" alt="Painel do mestre no lobby"></div><p class="cap">Mestre no lobby.</p></div>
+<div><div class="shot"><img src="ref/telas/gm-skill.png" alt="Painel do mestre na revelação"></div><p class="cap">Mestre na revelação.</p></div>
+<div>
+<h3 style="margin-top:0">Defeitos vistos nos prints</h3>
+<ul>
+<li><b>Placar cortado</b> no rodapé da TV em 1080p.</li>
+<li><b>Mestre mostra nome técnico</b> da etapa ("reveal") em vez de português.</li>
+<li><b>Chips das cartas</b> quebram em 2 linhas no celular de 360 px.</li>
+<li><b>Resultado sem drama:</b> número aparece direto, sem dado rolando nem som.</li>
+<li><b>Cena placeholder:</b> retângulos e emoji; o Pato não tem cara de personagem.</li>
+<li><b>QR do mestre na TV:</b> qualquer pessoa na sala pode virar mestre.</li>
+<li><b>Sem fim:</b> a partida nunca acaba.</li>
+</ul>
+</div>
+</div>
+<div class="quote">Nenhum desses defeitos é do motor. Todos são de interface, conteúdo ou arte, que é exatamente a parte que o plano deixou para depois do portão.</div>
+<div class="ft"><span>Deu ruim no dado · estado</span><span>07</span></div>
+</div>
+
+<!-- 08 FALTA -->
+<div class="pg">
+<div class="hd"><b>DEU RUIM <i>NO DADO!</i></b><span>O que falta</span></div>
+<div class="k"><span>07</span>Do esqueleto ao jogo</div>
+<h2>O que falta para <em>virar jogo</em></h2>
+<table>
+<tr><th>Etapa</th><th>Entregas</th></tr>
+<tr><td>Portão (agora)</td><td>Playtest com 3+ pessoas reais por 3 turnos. Medir tempo morto, uso das cartas, risadas. Decidir se o loop diverte.</td></tr>
+<tr><td>Mockups (sem código)</td><td>Imagens das telas-chave antes de programar: início, lobby com heróis, turno na TV, celular, resultado, fim de partida.</td></tr>
+<tr><td>Fase 0b · arte</td><td>Ponte final em camadas, Pato com 2 humores, 4 heróis, logo na tela de início, carta voando para a TV, rolagem animada do d20, sons básicos.</td></tr>
+<tr><td>Fase 1 · jogo completo</td><td>Tela de início de verdade, lobby com escolha de herói, 20 cartas + 6 complicações, 8 turnos com chefe final, placar e vencedor, troca de TV, turno em equipe.</td></tr>
+<tr><td>Fase 2</td><td>Pôster de recapitulação, objetivos secretos (1 por jogador).</td></tr>
+<tr><td>Fase 3</td><td>IA mestre local narrando, sem decidir regra.</td></tr>
+<tr><td>Produção</td><td>Servidor na staycloud com HTTPS, checklist de 40 itens, licenças de fonte e som.</td></tr>
+</table>
+<h3>Por que a interface veio por último</h3>
+<p>Interface bonita em um loop sem graça é dinheiro e tempo jogados fora. O portão existe para isso: se o playtest mostrar que ninguém usa carta ou que a espera irrita, a interface muda antes de ser desenhada.</p>
+<div class="ft"><span>Deu ruim no dado · estado</span><span>08</span></div>
+</div>
+
+<!-- 09 PRÓXIMO PASSO -->
+<div class="pg">
+<div class="hd"><b>DEU RUIM <i>NO DADO!</i></b><span>Próximo passo</span></div>
+<div class="k"><span>08</span>Recomendação</div>
+<h2>O que fazer <em>agora</em></h2>
+<p class="lead">Dois caminhos. A recomendação é o A: os dois trabalhos andam juntos e nenhum espera o outro.</p>
+<div class="grid g2">
+<div class="c o"><div class="k">A · recomendado</div><b>Playtest + mockups em paralelo.</b>
+<ul>
+<li>Esta semana: 3 turnos com amigos usando o que já roda na rede de casa.</li>
+<li>Ao mesmo tempo, sem código: gerar imagens das 6 telas-chave para aprovar o visual.</li>
+<li>Depois do portão: programar as telas a partir dos mockups e entrar na arte 0b.</li>
+</ul>
+<p><b>Ganha:</b> interface começa já no papel; código só depois de saber que diverte.</p></div>
+<div class="c r"><div class="k">B · pular o portão</div><b>Interface agora, playtest depois.</b>
+<ul>
+<li>Programar tela de início, lobby com heróis e fim de partida já.</li>
+</ul>
+<p><b>Risco:</b> polir telas de um loop que talvez precise mudar. Retrabalho provável se o playtest pedir outra ordem de etapas.</p></div>
+</div>
+<h3>Telas-chave para os mockups</h3>
+<div class="flow">
+<div><b>01</b>Início com logo e "como jogar"</div>
+<div><b>02</b>Lobby na TV com heróis escolhidos</div>
+<div><b>03</b>Turno na TV: cena + situação</div>
+<div><b>04</b>Celular: mão de cartas desenhadas</div>
+<div><b>05</b>Resultado: d20 rolando</div>
+<div><b>06</b>Fim: vencedor e placar</div>
+</div>
+<h3>Pendências que seguem abertas</h3>
+<ul>
+<li>Renomear a pasta para <code>deu-ruim-no-dado</code> (o Windows bloqueou).</li>
+<li>Busca de marca do nome, specs da staycloud, licenças de fonte e som.</li>
+<li>Commit <code>5f1346c</code> ainda não enviado ao GitHub.</li>
+</ul>
+<div class="ft"><span>Deu ruim no dado · estado</span><span>09</span></div>
+</div>
+
+</body>
+</html>

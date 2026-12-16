@@ -1,9 +1,9 @@
 import type { Layers } from '@drnd/shared';
 
 /** Cena provisória da ponte: uma div por camada. Arte final substitui só o visual, não os data-attributes. */
-export function Scene({ layers }: { layers: Layers }) {
+export function Scene({ layers, compact = false }: { layers: Layers; compact?: boolean }) {
   return (
-    <div className="relative w-full aspect-[16/7] max-h-[48vh] overflow-hidden rounded-xl border-4 border-wood bg-gradient-to-b from-navy-700 to-navy"
+    <div className={`relative w-full overflow-hidden ${compact ? 'h-[26vh]' : 'h-[44vh]'} transition-[height] duration-300 rounded-xl border-4 border-wood bg-gradient-to-b from-navy-700 to-navy`}
       role="img"
       aria-label={`Ponte ${layers.bridge}, tempo ${layers.weather}, pato ${layers.npc === 'pato_furioso' ? 'furioso' : 'calmo'}`}>
       <div data-layer-weather={layers.weather}

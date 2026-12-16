@@ -53,7 +53,7 @@ function Stage({ room, st }: { room: Created; st: PublicRoomState }) {
   const winner = st.answers.find((a) => a.id === st.winnerId);
 
   return (
-    <main className="min-h-full flex flex-col gap-6 p-[3vw] text-[clamp(16px,1.4vw,40px)]">
+    <main className="h-dvh overflow-hidden grid grid-rows-[auto_1fr] gap-[2vh] p-[2.5vw] text-[clamp(16px,1.4vw,40px)]">
       <header className="flex items-center justify-between">
         <h1 className="display text-[2em] text-orange">Deu ruim no dado!</h1>
         <div className="flex items-center gap-6">
@@ -71,19 +71,14 @@ function Stage({ room, st }: { room: Created; st: PublicRoomState }) {
               {st.players.map((p) => <li key={p.id} className="rounded-lg bg-navy-700 px-4 py-2">{p.name}</li>)}
               {st.players.length === 0 && <li className="opacity-70">Ninguém ainda…</li>}
             </ul>
-            {room.gmQrDataUrl && (
-              <div className="flex items-center gap-3 opacity-80">
-                <img src={room.gmQrDataUrl} alt="QR do mestre" className="w-24 rounded bg-white p-1" />
-                <span>Mestre: escaneie este para controlar a partida{room.gmUrl && <> ou <a className="underline text-teal" href={room.gmUrl} target="_blank" rel="noreferrer">abra nesta tela</a></>}.</span>
-              </div>
-            )}
+            {room.gmQrDataUrl && <GmAccess room={room} />}
           </div>
           {room.qrDataUrl && <img src={room.qrDataUrl} alt={`QR para entrar na sala ${room.code}`} className="w-[22vw] min-w-48 rounded-xl bg-white p-3" />}
         </section>
       ) : (
-        <>
-          <Scene layers={st.layers} />
-          <section className="min-h-[30vh]" aria-live="polite">
+        <div className="min-h-0 grid grid-rows-[auto_1fr_auto] gap-[2vh]">
+          <Scene layers={st.layers} compact={['vote', 'tiebreak', 'reveal', 'skill', 'roll'].includes(st.phase)} />
+          <section className="min-h-0 overflow-hidden" aria-live="polite">
             {st.phase === 'write' && (
               <div className="space-y-3">
                 {st.turn === 1 && <p className="opacity-90"><b className="display text-orange">{SCENE_BRIDGE.title}.</b> {SCENE_BRIDGE.intro}</p>}
@@ -116,12 +111,12 @@ function Stage({ room, st }: { room: Created; st: PublicRoomState }) {
               )
             )}
           </section>
-          <footer className="flex flex-wrap gap-4 opacity-90">
+          <footer className="flex flex-wrap gap-4 opacity-90" aria-label="Placar">
             {st.players.map((p) => (
               <span key={p.id} className={p.connected ? '' : 'opacity-40'}>{p.name} <b className="text-orange">{p.score}</b></span>
             ))}
           </footer>
-        </>
+        </div>
       )}
     </main>
   );
@@ -158,6 +153,26 @@ function Roulette({ st }: { st: PublicRoomState }) {
           <li key={a.id} className={`rounded-xl p-4 transition-colors ${k === i % tied.length ? 'bg-orange text-navy' : 'bg-navy-700'}`}>{a.text}</li>
         ))}
       </ul>
+    </div>
+  );
+}
+
+/** QR do mestre leva o token de host: só aparece enquanto alguém segura o botão. */
+function GmAccess({ room }: { room: Created }) {
+  const [show, setShow] = useState(false);
+  const on = () => setShow(true);
+  const off = () => setShow(false);
+  const key = (v: boolean) => (e: React.KeyboardEvent) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); setShow(v); } };
+  return (
+    <div className="flex items-center gap-3">
+      <button type="button"
+        className="select-none touch-none rounded-lg border-2 border-teal px-4 py-2 font-bold"
+        onPointerDown={on} onPointerUp={off} onPointerLeave={off} onPointerCancel={off} onBlur={off}
+        onKeyDown={key(true)} onKeyUp={key(false)} onContextMenu={(e) => e.preventDefault()}>
+        Segure para mostrar o QR do mestre
+      </button>
+      {show && <img src={room.gmQrDataUrl} alt="QR do mestre" className="w-32 rounded bg-white p-1" />}
+      {room.gmUrl && <a className="underline text-teal" href={room.gmUrl} target="_blank" rel="noreferrer">ou abra o painel nesta tela</a>}
     </div>
   );
 }
