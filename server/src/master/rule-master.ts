@@ -1,6 +1,6 @@
 import {
   OUTCOMES, SKILLS,
-  type Master, type MasterBand, type MasterInput, type MasterOutput, type Outcome, type Skill,
+  type Master, type MasterBand, type MasterResult, type MasterInput, type MasterOutput, type Outcome, type Skill,
 } from '@drnd/shared';
 import { SKILL_STEMS, TEMPLATES } from './rule-data';
 
@@ -32,8 +32,8 @@ export function ruleBand(input: MasterInput, outcome: Outcome): MasterBand {
 /** Mestre de regras: nunca falha, nunca espera. Fallback de qualquer outro mestre. */
 export class RuleMaster implements Master {
   name = 'rules';
-  plan(input: MasterInput, _signal?: AbortSignal): Promise<MasterOutput> {
-    return Promise.resolve(this.planSync(input));
+  plan(input: MasterInput, _signal?: AbortSignal): Promise<MasterResult> {
+    return Promise.resolve({ output: this.planSync(input), tokensIn: 0, tokensOut: 0 });
   }
   planSync(input: MasterInput, cardSkills: Skill[] = []): MasterOutput {
     const skill = pickSkill(input.winner.text, input.turn.suggestedSkills, cardSkills);

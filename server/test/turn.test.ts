@@ -285,7 +285,7 @@ test('metrics emitted on next turn', () => {
   t = 14_000; m.roll('p0');
   t = 16_000; m.tick();
   t = 30_000; m.skip();
-  expect(got).toEqual([{ writeMs: 5_000, voteMs: 4_000, rollThinkMs: 5_000, systemWaitMs: 0, narrateMs: 14_000, cardUsed: true, master: 'rules', voice: false }]);
+  expect(got).toEqual([{ writeMs: 5_000, voteMs: 4_000, rollThinkMs: 5_000, systemWaitMs: 2_000, narrateMs: 14_000, cardUsed: true, master: 'rules', voice: false }]);
 });
 
 test('each turn has a situation', () => {

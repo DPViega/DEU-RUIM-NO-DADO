@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { MasterOutputSchema, OUTCOMES, type MasterInput } from '@drnd/shared';
+import { MasterOutputSchema, OUTCOMES, type MasterInput, type MasterOutput } from '@drnd/shared';
 import { pickSkill, RuleMaster } from '../src/master/rule-master';
 
 const input = (text: string): MasterInput => ({
@@ -23,13 +23,13 @@ describe('pickSkill', () => {
 
 describe('RuleMaster', () => {
   it('devolve as 6 faixas e passa no schema', async () => {
-    const out = await new RuleMaster().plan(input('olho sedutor'), new AbortController().signal);
+    const out = (await new RuleMaster().plan(input('olho sedutor'), new AbortController().signal)).output as MasterOutput;
     expect(MasterOutputSchema.parse(out)).toBeTruthy();
     expect(Object.keys(out.outcomes).sort()).toEqual([...OUTCOMES].sort());
     expect(out.skill).toBe('persuasao');
   });
   it('narração só com nome de herói', async () => {
-    const out = await new RuleMaster().plan(input('olho sedutor'), new AbortController().signal);
+    const out = (await new RuleMaster().plan(input('olho sedutor'), new AbortController().signal)).output as MasterOutput;
     const text = JSON.stringify(out.outcomes);
     expect(text).not.toContain('{hero}');
     expect(text).toContain('Grik');

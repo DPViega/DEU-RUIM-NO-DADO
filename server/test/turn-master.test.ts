@@ -106,7 +106,7 @@ test('metrics split author thinking from system wait', () => {
   g.adv(TIMES.result);
   g.m.skip();
   expect(g.metrics[0].rollThinkMs).toBe(8_000);
-  expect(g.metrics[0].systemWaitMs).toBe(2_000);
+  expect(g.metrics[0].systemWaitMs).toBe(8_000); // revelação sem carta 6 s (abriu em t=0) + resultado 2 s; voz chegou junto com a narração
   expect(g.metrics[0].voice).toBe(true);
 });
 
@@ -117,7 +117,7 @@ test('voice never arriving counts the voice timeout and turn still advances', ()
   g.adv(TIMES.result);
   g.adv(60_000);
   expect(g.m.publicState().phase).toBe('write');
-  expect(g.metrics[0].systemWaitMs).toBe(TIMES.voiceTimeout);
+  expect(g.metrics[0].systemWaitMs).toBe(5_000 + 2_000 + 4_000); // voz nunca veio: conta até o prazo dela
 });
 
 test('voice audio extends narration', () => {
@@ -129,4 +129,21 @@ test('voice audio extends narration', () => {
   g.adv(20_000);
   expect(g.m.publicState().phase).toBe('narrate');
   expect(g.m.publicState().audioHash).toBe('b'.repeat(64));
+});
+
+test('voice arriving during result is not cut short', () => {
+  const g = game();
+  g.adv(TIMES.revealNoCard);
+  g.m.roll('p0');
+  g.m.acceptVoice(g.voices[0].key, { hash: 'c'.repeat(64), ms: 30_000 });
+  g.adv(TIMES.result);
+  g.adv(25_000);
+  expect(g.m.publicState().phase).toBe('narrate');
+});
+
+test('invalid external plan is dropped', () => {
+  const g = game();
+  g.m.acceptPlan(g.asked[0].key, { skill: 'voar', reason: 'x'.repeat(500), outcomes: {} } as never);
+  g.adv(TIMES.revealNoCard);
+  expect(g.m.publicState().skill).toBe('persuasao');
 });

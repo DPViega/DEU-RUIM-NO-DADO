@@ -1,5 +1,5 @@
 import {
-  applyOutcome, CARDS, HEROES, SITUATIONS, SITUATION_SKILLS, computeDC, resolveRoll, SCENE_BRIDGE, SCENE_BRIDGE_CATALOG,
+  applyOutcome, CARDS, MasterOutputSchema, HEROES, SITUATIONS, SITUATION_SKILLS, computeDC, resolveRoll, SCENE_BRIDGE, SCENE_BRIDGE_CATALOG,
   type Card, type Layers, type MasterInput, type MasterOutput, type Outcome, type Phase, type PublicRoomState,
   type Skill, type TurnSubmit, type TurnVote, type VoiceClip,
 } from '@drnd/shared';
@@ -60,6 +60,7 @@ export class TurnMachine {
   private textAt: number | null = null;
   private voiceAt: number | null = null;
   private voiceAsked = false;
+  private voiceMs = 0;
   private recent: string[] = [];
 
   constructor(public opts: TurnOpts) {}
@@ -95,9 +96,12 @@ export class TurnMachine {
    */
   acceptPlan(turnKey: number, out: MasterOutput): void {
     if (turnKey !== this.turn || this.rolled || !this.plan) return;
+    const ok = MasterOutputSchema.safeParse(out);
+    if (!ok.success) return;
+    out = ok.data;
     if (this.phase === 'roll') {
       this.plan = { ...this.plan, outcomes: { ...this.plan.outcomes, ...out.outcomes } };
-    } else if (this.phase === 'reveal' || this.phase === 'tiebreak') {
+    } else if (this.phase === 'reveal') {
       this.plan = { ...out, outcomes: { ...this.plan.outcomes, ...out.outcomes } };
     } else return;
     this.planSource = 'external';
@@ -108,6 +112,7 @@ export class TurnMachine {
     this.voiceAt = this.opts.now();
     if (!clip) return;
     this.audioHash = clip.hash;
+    this.voiceMs = clip.ms;
     if (this.phase === 'narrate') this.deadline = Math.max(this.deadline ?? 0, this.opts.now() + clip.ms + TIMES.narrateTail);
   }
 
@@ -118,7 +123,7 @@ export class TurnMachine {
     this.answers = []; this.winnerId = null; this.tiedIds = []; this.cardUsed.clear();
     this.skill = null; this.dc = null; this.rollValue = null; this.outcome = null; this.marks = {};
     this.plan = null; this.planSource = 'rules'; this.skillReason = null; this.narration = null; this.npcLine = null;
-    this.audioHash = null; this.rolled = false; this.textAt = null; this.voiceAt = null; this.voiceAsked = false;
+    this.audioHash = null; this.rolled = false; this.textAt = null; this.voiceAt = null; this.voiceAsked = false; this.voiceMs = 0;
     this.enter('write', TIMES.write);
   }
 
@@ -181,7 +186,7 @@ export class TurnMachine {
     const cards = this.winnerCards();
     const card = cards.find((c) => this.skill && c.skills.includes(this.skill)) ?? cards[0] ?? null;
     const band = this.plan!.outcomes[outcome] ?? ruleBand(this.input(), outcome);
-    this.layers = mergeLayers(this.layers, applyOutcome(this.layers, card, outcome), card, band.layers);
+    this.layers = mergeLayers(this.layers, applyOutcome(this.layers, card, outcome), card, band.layers ?? {});
     this.narration = band.narration;
     this.npcLine = band.npcLine || null;
     this.recent = [...this.recent, band.narration.slice(0, 120)].slice(-3);
@@ -195,7 +200,7 @@ export class TurnMachine {
 
   private enterNarrate(): void {
     const chars = (this.narration ?? '').length + (this.npcLine ?? '').length;
-    this.enter('narrate', Math.max(TIMES.narrateMin, chars * TIMES.readPerChar) + TIMES.narrateTail);
+    this.enter('narrate', Math.max(TIMES.narrateMin, chars * TIMES.readPerChar, this.voiceMs) + TIMES.narrateTail);
   }
 
   tick(): void {
@@ -275,9 +280,9 @@ export class TurnMachine {
   private enterReveal(): void {
     const w = this.winner()!;
     this.must(w.authorId).score += w.votes.length;
-    this.enter('reveal', this.winnerCards().length ? TIMES.reveal : TIMES.revealNoCard);
     const input = this.input();
     this.plan = rules.planSync(input, this.winnerCards().flatMap((c) => c.skills));
+    this.enter('reveal', this.winnerCards().length ? TIMES.reveal : TIMES.revealNoCard);
     this.opts.requestPlan?.(this.turn, input);
   }
 
@@ -290,7 +295,7 @@ export class TurnMachine {
       v: 1, lang: 'pt-BR', rating: 'livre',
       turn: { n: this.turn, total: SITUATIONS.length, sceneId: SCENE_BRIDGE.id, prompt: SITUATIONS[idx], suggestedSkills: SITUATION_SKILLS[idx] },
       scene: { catalog: SCENE_BRIDGE_CATALOG, current: { ...this.layers }, npc: { id: 'pato', name: 'Pato', mood: this.layers.npc } },
-      party: { hearts: 5, heroes: [...this.players.keys()].map((id) => this.heroOf(id)) },
+      party: { hearts: 5, heroes: [...this.players.keys()].map((id) => this.heroOf(id)).slice(0, 8) },
       winner: { hero: this.heroOf(w.authorId), text: w.text.slice(0, 200), card: card ? { id: card.id, name: card.title, type: card.type } : null, absurd: this.isAbsurd(w) },
       recent: this.recent,
     };
@@ -347,13 +352,24 @@ export class TurnMachine {
     });
   }
 
-  /** Espera do sistema: do texto pronto até a voz chegar (ou o prazo dela). Sem voz pedida, 0. */
+  /**
+   * Espera do sistema: tempo em que ninguém pode agir. Conta desempate, revelação sem carta (ninguém vota),
+   * animação do resultado e a voz chegando depois do início da narração. Não conta escrever, votar
+   * nem o autor pensando antes de rolar (rollThinkMs).
+   */
   private systemWait(): number {
-    if (this.textAt === null) return 0;
-    const textLate = Math.max(0, this.textAt - ((this.marks.result ?? this.textAt)));
-    if (!this.voiceAsked) return textLate;
-    return textLate + Math.min(TIMES.voiceTimeout, (this.voiceAt ?? this.textAt + TIMES.voiceTimeout) - this.textAt);
+    const m = this.marks, now = this.opts.now();
+    let idle = 0;
+    if (m.tiebreak !== undefined && m.reveal !== undefined) idle += m.reveal - m.tiebreak;
+    if (m.reveal !== undefined && m.roll !== undefined && this.winnerCards().length === 0) idle += m.roll - m.reveal;
+    if (m.result !== undefined && m.narrate !== undefined) idle += m.narrate - m.result;
+    if (this.voiceAsked && this.textAt !== null && m.narrate !== undefined) {
+      const arrived = Math.min(this.voiceAt ?? now, this.textAt + TIMES.voiceTimeout, now);
+      idle += Math.max(0, arrived - m.narrate);
+    }
+    return idle;
   }
+
 
   private need(phase: Phase): void { if (this.phase !== phase) throw new TurnError('WRONG_PHASE'); }
   private must(id: string): TPlayer {

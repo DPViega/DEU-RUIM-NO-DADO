@@ -52,13 +52,18 @@ export type MasterInput = z.infer<typeof MasterInputSchema>;
 export type MasterOutput = z.infer<typeof MasterOutputSchema>;
 export type MasterBand = z.infer<typeof band>;
 
+/** Resposta crua de um mestre: o roteador valida `output` com MasterOutputSchema. */
+export type MasterResult = { output: unknown; tokensIn: number; tokensOut: number };
 export interface Master {
   name: string;
-  plan(input: MasterInput, signal: AbortSignal): Promise<MasterOutput>;
+  plan(input: MasterInput, signal: AbortSignal): Promise<MasterResult>;
 }
 
+/** Uma fala: quem fala (narrador, pato, pato_rei, …) aponta para uma voz no elenco (arquivo de dados). */
+export type VoiceLine = { speaker: string; text: string };
 export type VoiceClip = { hash: string; ms: number };
+export type VoiceResult = { clip: VoiceClip | null; chars: number };
 export interface Voice {
   name: string;
-  speak(text: string, npcLine: string, signal: AbortSignal): Promise<VoiceClip | null>;
+  speak(lines: VoiceLine[], signal: AbortSignal): Promise<VoiceResult>;
 }
