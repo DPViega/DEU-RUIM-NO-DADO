@@ -1,5 +1,5 @@
 import {
-  applyOutcome, CARDS, computeDC, resolveRoll, SCENE_BRIDGE,
+  applyOutcome, CARDS, SITUATIONS, computeDC, resolveRoll, SCENE_BRIDGE,
   type Card, type Layers, type Outcome, type Phase, type PublicRoomState, type Skill, type TurnSubmit, type TurnVote,
 } from '@drnd/shared';
 import { newToken } from './tokens';
@@ -29,6 +29,7 @@ export class TurnMachine {
   private outcome: Outcome | null = null;
   private layers: Layers = { ...SCENE_BRIDGE.layers };
   private marks: Partial<Record<Phase, number>> = {};
+  private turn = 0;
 
   constructor(public opts: TurnOpts) {}
 
@@ -54,6 +55,7 @@ export class TurnMachine {
   }
 
   private resetTurn(): void {
+    this.turn += 1;
     if (this.phase === 'narrate' && this.marks.narrate !== undefined) this.emitMetrics();
     for (const p of this.players.values()) p.hand = [...CARDS].slice(0, HAND_SIZE);
     this.answers = []; this.winnerId = null; this.tiedIds = []; this.cardUsed.clear();
@@ -138,6 +140,8 @@ export class TurnMachine {
     return {
       code,
       phase: this.phase,
+      turn: this.turn,
+      prompt: this.turn ? SITUATIONS[(this.turn - 1) % SITUATIONS.length] : '',
       deadline: this.deadline,
       players: [...this.players.values()].map(({ id, name, connected, score }) => ({ id, name, connected, score })),
       answers: listed

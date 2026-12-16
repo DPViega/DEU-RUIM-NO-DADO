@@ -23,6 +23,17 @@ export const OUTCOME_TEXT: Record<string, string> = {
   critical: 'CRÍTICO!', full: 'Sucesso total', success: 'Sucesso', cost: 'Sucesso com custo', fail: 'Falhou', disaster: 'DEU RUIM!',
 };
 
+/** Narração pronta até a IA mestre (fase 3). {ideia} = texto vencedor. */
+export const NARRATION: Record<string, string> = {
+  critical: 'Ninguém acreditou, mas funcionou de um jeito lindo: "{ideia}". Até o Pato aplaudiu.',
+  full: 'Plano perfeito: "{ideia}". A ponte inteira ficou em silêncio de respeito.',
+  success: 'Deu certo, meio torto, mas deu: "{ideia}".',
+  cost: 'Funcionou... mais ou menos. "{ideia}" — e o Pato ficou bem irritado com isso.',
+  fail: 'Tentaram "{ideia}". Não rolou. A história segue, com vergonha.',
+  disaster: 'DEU RUIM! "{ideia}" virou tragédia. A ponte cedeu e o Pato não perdoa.',
+};
+export const narrate = (outcome: string | null, ideia = '') => (NARRATION[outcome ?? ''] ?? 'A cena segue…').replace('{ideia}', ideia);
+
 export const SKILL_LABEL: Record<string, string> = {
   atletismo: 'Atletismo', furtividade: 'Furtividade', acrobacia: 'Acrobacia', arcanismo: 'Arcanismo', medicina: 'Medicina',
   percepcao: 'Percepção', persuasao: 'Persuasão', intimidacao: 'Intimidação', enganacao: 'Enganação', performance: 'Performance',

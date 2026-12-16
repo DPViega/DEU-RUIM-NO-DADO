@@ -8,6 +8,10 @@ export type PublicAnswer = { id: string; text: string; cardIds: string[]; author
 export type PublicRoomState = {
   code: string;
   phase: Phase;
+  /** Turno atual (1..), 0 no lobby. */
+  turn: number;
+  /** Situação que o grupo precisa resolver neste turno. */
+  prompt: string;
   deadline: number | null;
   players: { id: string; name: string; connected: boolean; score: number }[];
   answers: PublicAnswer[];

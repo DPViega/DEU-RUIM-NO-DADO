@@ -290,3 +290,10 @@ test('metrics emitted on next turn', () => {
   t = 30_000; m.nextTurn();
   expect(got).toEqual([{ writeMs: 5_000, voteMs: 4_000, deadMs: 7_000, narrateMs: 14_000, cardUsed: true }]);
 });
+
+test('each turn has a situation', () => {
+  const env = setup(3);
+  const s1 = env.m.publicState();
+  expect(s1.turn).toBe(1);
+  expect(s1.prompt).toMatch(/Pato/);
+});

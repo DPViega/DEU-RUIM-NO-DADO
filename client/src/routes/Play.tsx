@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import type { PublicRoomState } from '@drnd/shared';
+import { SCENE_BRIDGE, type PublicRoomState } from '@drnd/shared';
 import { call, errorText, tokenKey, useCountdown, useRoomState } from '../net';
 import { CardChip, cardById, OUTCOME_TEXT, Timer } from '../ui';
 
@@ -82,13 +82,19 @@ function Turn({ st, me, hand }: { st: PublicRoomState; me: string; hand: ReturnT
         <Timer s={left} />
       </header>
 
-      {st.phase === 'lobby' && <p className="text-xl">Você está dentro. Esperando o mestre começar…</p>}
+      {st.phase === 'lobby' && (
+        <div className="space-y-3">
+          <p className="text-xl">Você está dentro. Esperando o mestre começar…</p>
+          <p className="opacity-90"><b className="display text-orange">{SCENE_BRIDGE.title}.</b> {SCENE_BRIDGE.intro}</p>
+        </div>
+      )}
 
       {st.phase === 'write' && (done ? <p className="text-xl">Enviado! Olhe a TV.</p> : (
         <form className="space-y-4" onSubmit={async (e) => {
           e.preventDefault();
           if (await act('turn:submit', { text, cardIds: picked })) setMine(text.trim());
         }}>
+          <p className="rounded-lg bg-cream text-navy p-3 font-semibold"><span className="text-red-ink">Turno {st.turn}:</span> {st.prompt}</p>
           <fieldset>
             <legend className="mb-2">Sua mão (até 2)</legend>
             <div className="grid grid-cols-2 gap-2">

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { SKILLS } from '@drnd/shared';
 import { call, errorText, useRoomState } from '../net';
-import { OUTCOME_TEXT, SKILL_LABEL } from '../ui';
+import { narrate, OUTCOME_TEXT, SKILL_LABEL } from '../ui';
 
 /** Mestre humano no celular. Token chega no #t= do QR (não vai ao servidor na URL). */
 export function Gm() {
@@ -33,6 +33,7 @@ export function Gm() {
         <button className="w-full rounded-lg bg-orange text-navy p-4 display text-2xl disabled:opacity-40"
           disabled={st.players.length < 1} onClick={() => act('turn:start')}>Começar turno</button>
       )}
+      {st.turn > 0 && <p className="rounded-lg bg-cream text-navy p-3"><b className="text-red-ink">Turno {st.turn}:</b> {st.prompt}</p>}
       {winner && <p className="rounded-lg bg-navy-700 p-3">Vencedora: <b>{winner.text}</b></p>}
       {st.phase === 'skill' && (
         <div className="grid grid-cols-2 gap-2">
@@ -42,6 +43,7 @@ export function Gm() {
       {st.phase === 'narrate' && (
         <div className="space-y-3">
           <p className="text-xl">{st.roll === null ? 'Ninguém agiu.' : `Rolou ${st.roll}: ${OUTCOME_TEXT[st.outcome ?? '']}`}. Narre em voz alta.</p>
+          <p className="italic opacity-90">Sugestão: {narrate(st.outcome, winner?.text)}</p>
           <button className="w-full rounded-lg bg-orange text-navy p-4 display text-2xl" onClick={() => act('dm:next')}>Próximo turno</button>
         </div>
       )}

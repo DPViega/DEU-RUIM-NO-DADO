@@ -1,4 +1,5 @@
 import { randomInt } from 'node:crypto';
+import { networkInterfaces } from 'node:os';
 import Fastify from 'fastify';
 import { Server, type Socket } from 'socket.io';
 import QRCode from 'qrcode';
@@ -17,6 +18,17 @@ export type AppOpts = {
 
 type SockData = { code?: string; playerId?: string; gm?: boolean; hits?: number; window?: number };
 const RATE_PER_SEC = 20;
+
+/** Dev: troca localhost pelo IP da rede local, para o QR abrir no celular. */
+function lanUrl(origin: string): string {
+  const u = new URL(origin);
+  if (!['localhost', '127.0.0.1', '[::1]'].includes(u.hostname)) return u.origin;
+  const ips = Object.values(networkInterfaces()).flat()
+    .filter((n) => n && n.family === 'IPv4' && !n.internal).map((n) => n!.address);
+  const ip = ips.find((a) => a.startsWith('192.168.')) ?? ips.find((a) => a.startsWith('10.')) ?? ips[0];
+  if (ip) u.hostname = ip;
+  return u.origin;
+}
 const ROOMS_PER_IP_PER_MIN = 10;
 
 export async function buildApp(opts: AppOpts = {}) {
@@ -60,11 +72,14 @@ export async function buildApp(opts: AppOpts = {}) {
       now, rand,
       onMetrics: (m) => fastify.log.info({ msg: 'turn_metrics', room: code, ...m }),
     }));
-    const base = opts.publicUrl ?? `${req.protocol}://${req.headers.host}`;
+    // Produção: PUBLIC_URL. Dev: origem da página que criou a sala (a TV), com localhost trocado pelo IP da rede.
+    const origin = typeof req.headers.origin === 'string' ? req.headers.origin : `${req.protocol}://${req.headers.host}`;
+    let base: string;
+    try { base = opts.publicUrl ?? lanUrl(origin); } catch { return reply.code(400).send({ error: 'INVALID' }); }
     const qrDataUrl = await QRCode.toDataURL(`${base}/play?code=${code}`, { margin: 1, width: 512 });
     // Fatia: o token do mestre vai no #fragmento (não chega ao servidor). Qualquer um que escaneie vira mestre.
     const gmQrDataUrl = await QRCode.toDataURL(`${base}/gm?code=${code}#t=${encodeURIComponent(hostToken)}`, { margin: 1, width: 256 });
-    return { code, hostToken, qrDataUrl, gmQrDataUrl };
+    return { code, hostToken, qrDataUrl, gmQrDataUrl, playUrl: `${base}/play?code=${code}`, gmUrl: `${base}/gm?code=${code}#t=${encodeURIComponent(hostToken)}` };
   });
 
   const timer = setInterval(() => {

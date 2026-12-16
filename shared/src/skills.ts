@@ -16,9 +16,23 @@ export type Card = { id: string; type: CardType; title: string; skills: Skill[];
 
 export const SCENE_BRIDGE = {
   id: 'ponte',
+  title: 'A Ponte do Pato',
+  intro: 'Uma ponte de madeira velha sobre um rio gelado. No meio dela, um pato de olhar perigoso cobra pedágio de quem quer passar. Vocês precisam chegar ao outro lado.',
   baseDC: 12,
   layers: { bridge: 'inteira', weather: 'limpo', npc: 'pato_calmo' } as Layers,
 } as const;
+
+/** Uma situação por turno (o mestre/IA pode improvisar por cima). */
+export const SITUATIONS: string[] = [
+  'O Pato bloqueia a entrada da ponte e exige um pedágio. O que vocês fazem?',
+  'Uma tábua range sob os pés de vocês. O Pato sorri. O que vocês fazem?',
+  'Começa a ventar forte e a ponte balança. Como vocês seguram o grupo?',
+  'O Pato chama a família dele: mais três patos, todos furiosos. E agora?',
+  'Alguém deixou cair a mochila no rio. Ela está boiando para longe. O que vocês fazem?',
+  'O Pato propõe um desafio: quem perder volta para o começo da ponte. Qual é o plano?',
+  'Uma corda da ponte arrebenta. Metade do grupo fica pendurada. O que vocês fazem?',
+  'Final: o Pato se revela o dono da ponte e ataca com tudo. Como vocês terminam isso?',
+];
 
 export const CARDS: Card[] = [
   { id: 'machado-cego', type: 'acao', title: 'Machado cego', skills: ['atletismo', 'intimidacao'], effect: { bridge: 'rachada' } },

@@ -1,10 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { PublicRoomState } from '@drnd/shared';
 import { call, useCountdown, useRoomState } from '../net';
 import { Scene } from '../scene/Scene';
-import { CardChip, cardById, OUTCOME_TEXT, SKILL_LABEL, Timer } from '../ui';
+import { SCENE_BRIDGE } from '@drnd/shared';
+import { CardChip, cardById, narrate, OUTCOME_TEXT, SKILL_LABEL, Timer } from '../ui';
 
-type Created = { code: string; hostToken: string; qrDataUrl: string; gmQrDataUrl?: string };
+type Created = { code: string; hostToken: string; qrDataUrl: string; gmQrDataUrl?: string; playUrl?: string; gmUrl?: string };
 const KEY = 'drnd:host';
 
 /** TV: só mostra. Nada de botões de controle aqui (DESIGN.md). */
@@ -12,10 +13,19 @@ export function Host() {
   const [room, setRoom] = useState<Created | null>(null);
   const [err, setErr] = useState('');
   const { state } = useRoomState();
+  const once = useRef(false);
 
   useEffect(() => {
+    if (once.current) return; // StrictMode roda o efeito 2x em dev: não criar 2 salas
+    once.current = true;
     (async () => {
       let r: Created | null = JSON.parse(sessionStorage.getItem(KEY) ?? 'null');
+      // Sala criada por fora (ex.: bot mestre): /host#code=ABCD&t=TOKEN
+      const h = new URLSearchParams(location.hash.slice(1));
+      if (h.get('code') && h.get('t')) {
+        r = { code: h.get('code')!, hostToken: h.get('t')!, qrDataUrl: '' };
+        history.replaceState(null, '', '/host');
+      }
       if (r && (await call('gm:join', { code: r.code, hostToken: r.hostToken })).error) r = null;
       if (!r) {
         const res = await fetch('/rooms', { method: 'POST' });
@@ -56,7 +66,7 @@ function Stage({ room, st }: { room: Created; st: PublicRoomState }) {
         <section className="grid md:grid-cols-[1fr_auto] gap-8 items-center">
           <div className="space-y-4">
             <p className="display text-[3em] leading-none">Entre pelo celular</p>
-            <p className="text-[1.3em]">Escaneie o QR ou abra <b className="text-teal">{location.host}/play</b> e digite <b className="display text-orange text-[1.4em]">{room.code}</b></p>
+            <p className="text-[1.3em]">Escaneie o QR ou abra <b className="text-teal">{room.playUrl ? new URL(room.playUrl).host : location.host}/play</b> e digite <b className="display text-orange text-[1.4em]">{room.code}</b></p>
             <ul className="flex flex-wrap gap-3" aria-label="Jogadores na sala">
               {st.players.map((p) => <li key={p.id} className="rounded-lg bg-navy-700 px-4 py-2">{p.name}</li>)}
               {st.players.length === 0 && <li className="opacity-70">Ninguém ainda…</li>}
@@ -64,19 +74,24 @@ function Stage({ room, st }: { room: Created; st: PublicRoomState }) {
             {room.gmQrDataUrl && (
               <div className="flex items-center gap-3 opacity-80">
                 <img src={room.gmQrDataUrl} alt="QR do mestre" className="w-24 rounded bg-white p-1" />
-                <span>Mestre: escaneie este para controlar a partida.</span>
+                <span>Mestre: escaneie este para controlar a partida{room.gmUrl && <> ou <a className="underline text-teal" href={room.gmUrl} target="_blank" rel="noreferrer">abra nesta tela</a></>}.</span>
               </div>
             )}
           </div>
-          <img src={room.qrDataUrl} alt={`QR para entrar na sala ${room.code}`} className="w-[22vw] min-w-48 rounded-xl bg-white p-3" />
+          {room.qrDataUrl && <img src={room.qrDataUrl} alt={`QR para entrar na sala ${room.code}`} className="w-[22vw] min-w-48 rounded-xl bg-white p-3" />}
         </section>
       ) : (
         <>
           <Scene layers={st.layers} />
           <section className="min-h-[30vh]" aria-live="polite">
             {st.phase === 'write' && (
-              <p className="text-[1.4em]">Escrevam no celular. Já enviaram: {st.doneIds.map(name).join(', ') || 'ninguém'}</p>
+              <div className="space-y-3">
+                {st.turn === 1 && <p className="opacity-90"><b className="display text-orange">{SCENE_BRIDGE.title}.</b> {SCENE_BRIDGE.intro}</p>}
+                <p className="rounded-xl bg-cream text-navy p-5 text-[1.6em] font-semibold"><span className="display text-red-ink">Turno {st.turn}:</span> {st.prompt}</p>
+                <p className="text-[1.1em] opacity-90">Escrevam no celular. Já enviaram: {st.doneIds.map(name).join(', ') || 'ninguém'}</p>
+              </div>
             )}
+            {st.phase === 'vote' && <p className="mb-3 opacity-90">Turno {st.turn}: {st.prompt}</p>}
             {st.phase === 'vote' && <Answers st={st} />}
             {st.phase === 'tiebreak' && <Roulette st={st} />}
             {['reveal', 'skill', 'roll'].includes(st.phase) && winner && (
@@ -95,7 +110,7 @@ function Stage({ room, st }: { room: Created; st: PublicRoomState }) {
                   <div>
                     <p className={`display ${st.outcome === 'disaster' ? 'text-red text-[4em]' : 'text-orange text-[2.4em]'}`}>{OUTCOME_TEXT[st.outcome ?? '']}</p>
                     <p>CD {st.dc} · {winner?.text}</p>
-                    {st.phase === 'narrate' && <p className="opacity-80">O mestre narra…</p>}
+                    {st.phase === 'narrate' && <p className="mt-2 text-[1.2em] italic">{narrate(st.outcome, winner?.text)}</p>}
                   </div>
                 </div>
               )
