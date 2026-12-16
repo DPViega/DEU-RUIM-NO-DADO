@@ -35,16 +35,11 @@ export function Gm() {
       )}
       {st.turn > 0 && <p className="rounded-lg bg-cream text-navy p-3"><b className="text-red-ink">Turno {st.turn}:</b> {st.prompt}</p>}
       {winner && <p className="rounded-lg bg-navy-700 p-3">Vencedora: <b>{winner.text}</b></p>}
-      {st.phase === 'skill' && (
-        <div className="grid grid-cols-2 gap-2">
-          {SKILLS.map((s) => <button key={s} className="rounded-lg bg-teal text-navy p-3 font-bold" onClick={() => act('dm:skill', { skill: s })}>{SKILL_LABEL[s]}</button>)}
-        </div>
-      )}
       {st.phase === 'narrate' && (
         <div className="space-y-3">
-          <p className="text-xl">{st.roll === null ? 'Ninguém agiu.' : `Rolou ${st.roll}: ${OUTCOME_TEXT[st.outcome ?? '']}`}. Narre em voz alta.</p>
-          <p className="italic opacity-90">Sugestão: {narrate(st.outcome, winner?.text)}</p>
-          <button className="w-full rounded-lg bg-orange text-navy p-4 display text-2xl" onClick={() => act('dm:next')}>Próximo turno</button>
+          <p className="text-xl">{st.roll === null ? 'Ninguém agiu.' : `Rolou ${st.roll}: ${OUTCOME_TEXT[st.outcome ?? '']}`}.</p>
+          {st.narration && <p className="italic opacity-90">{st.narration}</p>}
+          <button className="w-full rounded-lg bg-orange text-navy p-4 display text-2xl" onClick={() => act('dm:next')}>Pular narração</button>
         </div>
       )}
       {err && <p role="alert" className="text-red font-bold">{err}</p>}

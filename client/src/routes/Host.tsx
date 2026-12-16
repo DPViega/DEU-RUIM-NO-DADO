@@ -3,12 +3,12 @@ import type { PublicRoomState } from '@drnd/shared';
 import { call, useCountdown, useRoomState } from '../net';
 import { Scene } from '../scene/Scene';
 import { SCENE_BRIDGE } from '@drnd/shared';
-import { CardChip, cardById, narrate, OUTCOME_TEXT, SKILL_LABEL, Timer } from '../ui';
+import { CardChip, cardById, OUTCOME_TEXT, SKILL_LABEL, Timer } from '../ui';
 
 type Created = { code: string; hostToken: string; qrDataUrl: string; gmQrDataUrl?: string; playUrl?: string; gmUrl?: string };
 const KEY = 'drnd:host';
 
-/** TV: só mostra. Nada de botões de controle aqui (DESIGN.md). */
+/** TV: mostra o jogo. Único botão: "Começar" (libera som e tela cheia). Mestre humano só com ?debug=1. */
 export function Host() {
   const [room, setRoom] = useState<Created | null>(null);
   const [err, setErr] = useState('');
@@ -47,8 +47,29 @@ function Center({ children }: { children: React.ReactNode }) {
   return <main className="min-h-full grid place-items-center p-8 text-center">{children}</main>;
 }
 
+const DEBUG = new URLSearchParams(location.search).get('debug') === '1';
+
+/** Gesto do usuário: libera áudio, pede tela cheia e mantém a tela acesa. Falhou algum? O jogo segue. */
+async function begin() {
+  try { await new AudioContext().resume(); } catch { /* sem áudio: só texto */ }
+  try { await document.documentElement.requestFullscreen?.(); } catch { /* recusado */ }
+  try { if (window.isSecureContext) await (navigator as Navigator & { wakeLock?: { request(t: 'screen'): Promise<unknown> } }).wakeLock?.request('screen'); } catch { /* sem wake lock */ }
+  await call('turn:start');
+}
+
+/** Toca a narração quando o áudio chega. Erro de áudio: o texto já está na tela. */
+function useNarrationAudio(hash: string | null) {
+  useEffect(() => {
+    if (!hash) return;
+    const a = new Audio(`/audio/${hash}`);
+    a.play().catch(() => {});
+    return () => { a.pause(); };
+  }, [hash]);
+}
+
 function Stage({ room, st }: { room: Created; st: PublicRoomState }) {
   const left = useCountdown(st.deadline);
+  useNarrationAudio(st.phase === 'narrate' ? st.audioHash : null);
   const name = (id?: string) => st.players.find((p) => p.id === id)?.name ?? '?';
   const winner = st.answers.find((a) => a.id === st.winnerId);
 
@@ -71,13 +92,15 @@ function Stage({ room, st }: { room: Created; st: PublicRoomState }) {
               {st.players.map((p) => <li key={p.id} className="rounded-lg bg-navy-700 px-4 py-2">{p.name}</li>)}
               {st.players.length === 0 && <li className="opacity-70">Ninguém ainda…</li>}
             </ul>
-            {room.gmQrDataUrl && <GmAccess room={room} />}
+            <button type="button" className="rounded-xl bg-orange text-navy px-8 py-4 display text-[2em] disabled:opacity-40"
+              disabled={st.players.length < 1} onClick={() => void begin()}>Começar</button>
+            {DEBUG && room.gmQrDataUrl && <GmAccess room={room} />}
           </div>
           {room.qrDataUrl && <img src={room.qrDataUrl} alt={`QR para entrar na sala ${room.code}`} className="w-[22vw] min-w-48 rounded-xl bg-white p-3" />}
         </section>
       ) : (
         <div className="min-h-0 grid grid-rows-[auto_1fr_auto] gap-[2vh]">
-          <Scene layers={st.layers} compact={['vote', 'tiebreak', 'reveal', 'skill', 'roll'].includes(st.phase)} />
+          <Scene layers={st.layers} compact={['vote', 'tiebreak', 'reveal', 'roll'].includes(st.phase)} />
           <section className="min-h-0 overflow-hidden" aria-live="polite">
             {st.phase === 'write' && (
               <div className="space-y-3">
@@ -89,23 +112,24 @@ function Stage({ room, st }: { room: Created; st: PublicRoomState }) {
             {st.phase === 'vote' && <p className="mb-3 opacity-90">Turno {st.turn}: {st.prompt}</p>}
             {st.phase === 'vote' && <Answers st={st} />}
             {st.phase === 'tiebreak' && <Roulette st={st} />}
-            {['reveal', 'skill', 'roll'].includes(st.phase) && winner && (
+            {['reveal', 'roll'].includes(st.phase) && winner && (
               <div className="space-y-4">
                 <Answers st={st} winnerId={st.winnerId} name={name} />
                 <p className="display text-[2em] text-teal">
-                  {st.phase === 'skill' ? 'O mestre escolhe a perícia…' : `→ ${name(winner.authorId)} rola o d20`}
+                  {st.phase === 'reveal' ? 'O mestre pensa…' : `→ ${name(winner.authorId)} rola o d20`}
                   {st.dc !== null && <span className="text-orange"> · CD {st.dc} · {SKILL_LABEL[st.skill ?? ''] ?? ''}</span>}
                 </p>
+                {st.phase === 'roll' && st.skillReason && <p className="opacity-90 italic">{st.skillReason}</p>}
               </div>
             )}
             {(st.phase === 'result' || st.phase === 'narrate') && (
-              st.roll === null ? <p className="display text-[2em]">Ninguém agiu. A cena segue…</p> : (
+              st.roll === null ? <Scroll st={st} fallback="Ninguém agiu. A cena segue…" /> : (
                 <div className="flex items-center gap-8">
                   <span className={`display text-[7em] leading-none ${st.roll === 1 ? 'text-red' : st.roll === 20 ? 'text-orange' : ''}`}>{st.roll}</span>
                   <div>
                     <p className={`display ${st.outcome === 'disaster' ? 'text-red text-[4em]' : 'text-orange text-[2.4em]'}`}>{OUTCOME_TEXT[st.outcome ?? '']}</p>
                     <p>CD {st.dc} · {winner?.text}</p>
-                    {st.phase === 'narrate' && <p className="mt-2 text-[1.2em] italic">{narrate(st.outcome, winner?.text)}</p>}
+                    {st.phase === 'narrate' && <Scroll st={st} />}
                   </div>
                 </div>
               )
@@ -119,6 +143,18 @@ function Stage({ room, st }: { room: Created; st: PublicRoomState }) {
         </div>
       )}
     </main>
+  );
+}
+
+/** Pergaminho: narração do mestre e a fala do NPC. */
+function Scroll({ st, fallback }: { st: PublicRoomState; fallback?: string }) {
+  const text = st.narration ?? fallback;
+  if (!text) return null;
+  return (
+    <div className="mt-2 rounded-xl bg-cream text-navy p-4 text-[1.2em]" aria-label="Narração">
+      <p className="italic">{text}</p>
+      {st.npcLine && <p className="mt-2 font-semibold"><span className="display text-red-ink">Pato:</span> {st.npcLine}</p>}
+    </div>
   );
 }
 

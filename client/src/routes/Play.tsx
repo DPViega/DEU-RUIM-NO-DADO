@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { SCENE_BRIDGE, type PublicRoomState } from '@drnd/shared';
 import { call, errorText, tokenKey, useCountdown, useRoomState } from '../net';
-import { CardChip, cardById, OUTCOME_TEXT, Timer } from '../ui';
+import { CardChip, cardById, OUTCOME_TEXT, Timer, SKILL_LABEL } from '../ui';
 
 const MAX = 120;
 const len = (s: string) => [...s.trim()].length;
@@ -84,7 +84,7 @@ function Turn({ st, me, hand }: { st: PublicRoomState; me: string; hand: ReturnT
 
       {st.phase === 'lobby' && (
         <div className="space-y-3">
-          <p className="text-xl">Você está dentro. Esperando o mestre começar…</p>
+          <p className="text-xl">Você está dentro. Esperando a TV começar…</p>
           <p className="opacity-90"><b className="display text-orange">{SCENE_BRIDGE.title}.</b> {SCENE_BRIDGE.intro}</p>
         </div>
       )}
@@ -149,12 +149,14 @@ function Turn({ st, me, hand }: { st: PublicRoomState; me: string; hand: ReturnT
         ) : <p className="text-xl">Olhe a TV.</p>
       )}
 
-      {(st.phase === 'skill' || st.phase === 'roll') && (
+      {st.phase === 'roll' && (
         winner?.authorId === me ? (
-          <button className="w-full aspect-square rounded-full bg-orange text-navy display text-5xl disabled:opacity-40"
-            disabled={st.phase !== 'roll'} onClick={() => act('dice:roll')}>
-            {st.phase === 'roll' ? `Rolar d20 · CD ${st.dc}` : 'Esperando o mestre…'}
-          </button>
+          <div className="space-y-3 text-center">
+            <p className="display text-3xl text-teal">Role {SKILL_LABEL[st.skill ?? ''] ?? ''}</p>
+            {st.skillReason && <p className="opacity-90 italic">{st.skillReason}</p>}
+            <button className="w-full aspect-square rounded-full bg-orange text-navy display text-5xl"
+              onClick={() => act('dice:roll')}>{`Rolar d20 · CD ${st.dc}`}</button>
+          </div>
         ) : <p className="text-xl">Olhe a TV.</p>
       )}
 

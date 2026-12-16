@@ -26,17 +26,12 @@ for (const { w: TVW, h: TVH, tag } of TVS) test(`one full turn · TV ${TVW}×${T
   // TV
   const tv = await open(browser, TVW, TVH, '/host');
   await expect(tv.getByText('Entre pelo celular')).toBeVisible();
-  const { code, hostToken } = await tv.evaluate(() => JSON.parse(sessionStorage.getItem('drnd:host')!));
+  const { code } = await tv.evaluate(() => JSON.parse(sessionStorage.getItem('drnd:host')!));
   await tv.screenshot(shot('tv-lobby'));
 
-  // QR do mestre leva o token: escondido até alguém segurar o botão
-  const gmQr = tv.getByAltText('QR do mestre');
-  await expect(gmQr).toHaveCount(0);
-  await tv.getByRole('button', { name: /Segure para mostrar/ }).hover();
-  await tv.mouse.down();
-  await expect(gmQr).toBeVisible();
-  await tv.mouse.up();
-  await expect(gmQr).toHaveCount(0);
+  // Sem ?debug=1 não existe acesso ao mestre humano
+  await expect(tv.getByRole('button', { name: /Segure para mostrar/ })).toHaveCount(0);
+  await expect(tv.getByAltText('QR do mestre')).toHaveCount(0);
 
   // Placar inteiro dentro da tela da TV
   const scoreFits = async () => {
@@ -46,11 +41,6 @@ for (const { w: TVW, h: TVH, tag } of TVS) test(`one full turn · TV ${TVW}×${T
     const clipped = await tv.locator('section[aria-live]').evaluate((el) => el.scrollHeight - el.clientHeight);
     expect(clipped).toBeLessThanOrEqual(1);
   };
-
-  // Mestre
-  const gm = await open(browser, 390, 844, `/gm?code=${code}#t=${encodeURIComponent(hostToken)}`);
-  await expect(gm.getByText(`Mestre · ${code}`)).toBeVisible();
-  await gm.screenshot(shot('gm-lobby'));
 
   // Jogadores: 3 Chromium + 1 WebKit
   const wk = await webkit.launch();
@@ -64,12 +54,12 @@ for (const { w: TVW, h: TVH, tag } of TVS) test(`one full turn · TV ${TVW}×${T
   for (const [i, p] of players.entries()) {
     await p.getByLabel('Seu apelido').fill(`P${i}`);
     await p.getByRole('button', { name: 'Entrar' }).click();
-    await expect(p.getByText('Esperando o mestre')).toBeVisible();
+    await expect(p.getByText(/Esperando/)).toBeVisible();
   }
   await expect(tv.getByLabel('Jogadores na sala').getByRole('listitem')).toHaveCount(4);
 
   // Escrever
-  await gm.getByRole('button', { name: 'Começar turno' }).click();
+  await tv.getByRole('button', { name: 'Começar' }).click();
   await players[0].getByRole('button', { name: /Machado cego/ }).click();
   await tv.screenshot(shot('tv-write'));
   await scoreFits();
@@ -91,10 +81,9 @@ for (const { w: TVW, h: TVH, tag } of TVS) test(`one full turn · TV ${TVW}×${T
   // Usou a carta? 👍
   for (const p of players.slice(1)) await p.getByRole('button', { name: 'Sim, usou' }).click();
 
-  await gm.screenshot(shot('gm-skill'));
-  // Mestre escolhe perícia que combina com a carta; P0 rola
-  await gm.getByRole('button', { name: 'Atletismo' }).click();
-  await expect(tv.getByText(/CD 10/)).toBeVisible();
+  // Mestre de regras trava a perícia sozinho; P0 vê "Role <perícia>" e rola
+  await expect(players[0].getByText(/^Role /)).toBeVisible({ timeout: 20_000 });
+  await players[0].screenshot(shot('cel-roll'));
   await players[0].getByRole('button', { name: /Rolar d20/ }).click();
 
   // Resultado: camada muda, exceto em falha simples
@@ -107,9 +96,11 @@ for (const { w: TVW, h: TVH, tag } of TVS) test(`one full turn · TV ${TVW}×${T
   await scoreFits();
   await players[0].screenshot(shot('cel-result'));
 
-  // Narração → próximo turno
-  await gm.getByRole('button', { name: 'Próximo turno' }).click();
-  await expect(players[0].getByLabel('O que o grupo faz?')).toBeVisible();
+  // Narração no pergaminho; o próximo turno chega sozinho
+  await expect(tv.getByLabel('Narração')).toBeVisible({ timeout: 10_000 });
+  await tv.screenshot(shot('tv-narrate'));
+  await scoreFits();
+  await expect(players[0].getByLabel('O que o grupo faz?')).toBeVisible({ timeout: 30_000 });
 
   await wk.close();
   expect(errors).toEqual([]);
