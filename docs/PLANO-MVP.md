@@ -43,7 +43,8 @@ Objetivo do MVP: responder UMA pergunta: **o loop diverte?** Tudo que não ajuda
 | 1 natural | Falha crítica | Efeito contrário + carta de complicação na mão do autor |
 
 Atributos: Força, Destreza, Constituição, Inteligência, Sabedoria, Carisma (−1 a +3 no MVP).
-Perícias (lista fechada): Atletismo, Acrobacia, Furtividade, Prestidigitação, Arcanismo, Investigação, Percepção, Intuição, Enganação, Persuasão, Intimidação, Atuação.
+Perícias (lista oficial desde 16/12/2026 = `shared/src/skills.ts`): Atletismo, Furtividade, Acrobacia, Arcanismo, Medicina, Percepção, Persuasão, Intimidação, Enganação, Performance, Sobrevivência, Engenhoca. Missão com perícia fora da lista é rejeitada pelo schema.
+Vantagem: rola 2 d20 e fica com o maior. Só vem de desvio ou evento; no máximo 1 pendente, nunca acumula.
 HP do grupo: 5 corações (confirmado em 16/12/2026). −1 só em 1 natural, em falha abaixo de CD−3, ou quando a cena mandar. Sucesso com custo nunca tira coração sozinho. Zerou = missão falhou, mesmo antes do turno final, com cena final cômica.
 
 ## Catálogo de efeitos (exemplo: cena "Ponte")
@@ -201,7 +202,10 @@ Fechado em 16/12/2026:
 - **Com 1 missão só:** pula a votação de missão, mostra a carta única e o grupo vota só a duração (8 ou 12 turnos). Com 3 missões prontas, a votação 1 de 3 liga sozinha.
 - **Duração estimada:** turno ≈ 2,5–3 min; curta ≈ 20–25 min, longa ≈ 30–36 min. Conferir no playtest.
 
-Primeira missão: rascunho em `docs/missoes/A-pato-cobrou-pedagio.md`, aguardando aprovação, com 5 pontos de revisão no fim do arquivo.
+Primeira missão: **"O Pato Cobrou Pedágio" aprovada** em 16/12/2026 como conteúdo da fase 1 (`docs/missoes/A-pato-cobrou-pedagio.md`). Implementar só depois do portão. Regras que ela fixou para todas as missões:
+- **Desvio** é jogado logo depois do turno que o disparou. Na curta, ocupa o lugar do próximo turno marcado `optional` (que sai da missão); turnos de objetivo e o final nunca são opcionais; sem opcional restante, vira narração + carta Complicação. Na longa, adiciona um turno.
+- **Coração da cena** (`heartsOnFail`) é extra sobre a regra geral, padrão 0.
+- **Turno em equipe:** rola quem rolou menos vezes na missão; empate, roleta visível na TV.
 
 ### Os 4 conflitos dos mockups
 1. **Corações ficam.** Vida do grupo = 5 corações (já estava neste plano). Zerou = missão falhou, mesmo antes do turno final.
@@ -222,4 +226,4 @@ Primeira missão: rascunho em `docs/missoes/A-pato-cobrou-pedagio.md`, aguardand
 - **Só 2D pixel no MVP, nada de 3D:** 3D quebra o sistema de camadas e custa dias por cena.
 - Prova primeiro só com a cena da ponte, depois do portão do playtest.
 
-Pendente antes de escrever missões: uma lista canônica de perícias. Hoje há três versões diferentes: `shared/src/skills.ts`, a seção "Regra do dado" deste arquivo e o rascunho da missão A.
+Lista canônica de perícias resolvida: vale a do código (`shared/src/skills.ts`).
