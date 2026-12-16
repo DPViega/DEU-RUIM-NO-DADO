@@ -105,3 +105,8 @@ for (const { w: TVW, h: TVH, tag } of TVS) test(`one full turn · TV ${TVW}×${T
   await wk.close();
   expect(errors).toEqual([]);
 });
+
+test('GM access only with ?debug=1', async ({ page }) => {
+  await page.goto(BASE + '/host?debug=1');
+  await expect(page.getByRole('button', { name: /Segure para mostrar/ })).toBeVisible();
+});

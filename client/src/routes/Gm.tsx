@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
-import { SKILLS } from '@drnd/shared';
 import { call, errorText, useRoomState } from '../net';
-import { narrate, OUTCOME_TEXT, SKILL_LABEL } from '../ui';
+import { OUTCOME_TEXT } from '../ui';
 
 /** Mestre humano no celular. Token chega no #t= do QR (não vai ao servidor na URL). */
 export function Gm() {

@@ -49,27 +49,35 @@ function Center({ children }: { children: React.ReactNode }) {
 
 const DEBUG = new URLSearchParams(location.search).get('debug') === '1';
 
+/** Um só elemento de áudio, destravado no toque (Safari e TVs só liberam o elemento tocado no gesto). */
+const voice = typeof Audio === 'undefined' ? null : new Audio();
+
 /** Gesto do usuário: libera áudio, pede tela cheia e mantém a tela acesa. Falhou algum? O jogo segue. */
-async function begin() {
-  try { await new AudioContext().resume(); } catch { /* sem áudio: só texto */ }
+async function begin(): Promise<string | null> {
+  // Sem await: sem src, alguns navegadores nunca resolvem o play().
+  voice?.play().catch(() => {}); voice?.pause();
   try { await document.documentElement.requestFullscreen?.(); } catch { /* recusado */ }
   try { if (window.isSecureContext) await (navigator as Navigator & { wakeLock?: { request(t: 'screen'): Promise<unknown> } }).wakeLock?.request('screen'); } catch { /* sem wake lock */ }
-  await call('turn:start');
+  const r = await call('turn:start');
+  return r?.error ? 'Não consegui começar. Recarregue a TV.' : null;
 }
 
 /** Toca a narração quando o áudio chega. Erro de áudio: o texto já está na tela. */
 function useNarrationAudio(hash: string | null) {
   useEffect(() => {
-    if (!hash) return;
-    const a = new Audio(`/audio/${hash}`);
-    a.play().catch(() => {});
-    return () => { a.pause(); };
+    if (!hash || !voice) return;
+    voice.src = `/audio/${hash}`;
+    voice.play().catch(() => {});
+    return () => { voice.pause(); voice.removeAttribute('src'); voice.load(); };
   }, [hash]);
 }
 
 function Stage({ room, st }: { room: Created; st: PublicRoomState }) {
   const left = useCountdown(st.deadline);
   useNarrationAudio(st.phase === 'narrate' ? st.audioHash : null);
+  const [starting, setStarting] = useState(false);
+  const [startErr, setStartErr] = useState('');
+  const start = async () => { setStarting(true); const e = await begin(); if (e) { setStartErr(e); setStarting(false); } };
   const name = (id?: string) => st.players.find((p) => p.id === id)?.name ?? '?';
   const winner = st.answers.find((a) => a.id === st.winnerId);
 
@@ -93,7 +101,8 @@ function Stage({ room, st }: { room: Created; st: PublicRoomState }) {
               {st.players.length === 0 && <li className="opacity-70">Ninguém ainda…</li>}
             </ul>
             <button type="button" className="rounded-xl bg-orange text-navy px-8 py-4 display text-[2em] disabled:opacity-40"
-              disabled={st.players.length < 1} onClick={() => void begin()}>Começar</button>
+              disabled={st.players.length < 1 || starting} onClick={() => void start()}>Começar</button>
+            {startErr && <p role="alert" className="text-red font-bold">{startErr}</p>}
             {DEBUG && room.gmQrDataUrl && <GmAccess room={room} />}
           </div>
           {room.qrDataUrl && <img src={room.qrDataUrl} alt={`QR para entrar na sala ${room.code}`} className="w-[22vw] min-w-48 rounded-xl bg-white p-3" />}

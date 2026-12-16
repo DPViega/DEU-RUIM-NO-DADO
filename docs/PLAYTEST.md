@@ -19,6 +19,7 @@ npm run dev -w client
 - Abra `http://localhost:5173/host` na TV. Os jogadores escaneiam o QR grande.
 - Quando todos entrarem, toque **Começar** na TV. O toque libera o som e põe a TV em tela cheia.
 - Mestre humano só para depuração: abra `/host?debug=1`.
+- Avise o grupo: com `MASTER=gemini`, o texto das ideias vai para o Google (Gemini) e a narração para o ElevenLabs. Os nomes dos jogadores não vão (viram Grik, Bloop…), mas nome escrito dentro da ideia vai.
 - Não explique as regras além de uma frase: "Escrevam o que o grupo faz, votem na melhor, o autor rola o dado."
 
 ## Durante (3 turnos seguidos)
