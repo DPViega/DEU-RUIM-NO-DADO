@@ -19,7 +19,7 @@ export class GeminiMaster implements Master {
   async plan(input: MasterInput, signal: AbortSignal): Promise<MasterResult> {
     const { winner, ...rest } = input;
     const user = `Estado:\n${JSON.stringify({ ...rest, winner: { ...winner, text: undefined } })}\n` +
-      `Ideia vencedora de ${winner.hero}:\n<<<resposta>>>\n${winner.text}\n<<<fim>>>`;
+      `Ideia vencedora de ${winner.hero}:\n<<<resposta>>>\n${winner.text.replace(/<<<|>>>/g, '')}\n<<<fim>>>`;
     const skills = input.turn.suggestedSkills.join(', ');
     const res = await (this.o.fetch ?? fetch)(
       `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(this.o.model)}:generateContent`,

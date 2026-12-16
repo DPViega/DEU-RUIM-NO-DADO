@@ -91,3 +91,21 @@ test('log has no winner text', async () => {
   expect(JSON.stringify(logs)).not.toContain('SEGREDO-DA-RESPOSTA');
   expect(logs.at(-1)).toMatchObject({ msg: 'match_cost' });
 });
+
+test('voice failures do not turn off text', async () => {
+  let textCalls = 0;
+  const { r } = setup({ plan: async () => { textCalls++; return { output: out, tokensIn: 0, tokensOut: 0 }; } },
+    { speak: async () => { throw new Error('down'); } });
+  for (let i = 1; i <= 4; i++) await r.speak(i, [{ speaker: 'narrador', text: 'x' }], () => {});
+  await r.plan(5, input, 1000, () => {});
+  expect(textCalls).toBe(1);
+});
+
+test('accept throwing is not a master failure and never escapes', async () => {
+  const { r, logs } = setup({ plan: async () => ({ output: out, tokensIn: 0, tokensOut: 0 }) },
+    { speak: async () => ({ clip: null, chars: 1 }) });
+  await r.plan(1, input, 1000, () => { throw new Error('boom'); });
+  await r.speak(1, [{ speaker: 'narrador', text: 'x' }], () => { throw new Error('boom'); });
+  expect(logs.filter((l) => l.ok === false)).toHaveLength(0);
+  expect(r.stats().degraded).toBe('none');
+});

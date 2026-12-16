@@ -8,7 +8,7 @@ import QRCode from 'qrcode';
 import { ZodError, type ZodType } from 'zod';
 import { CardUsedVote, Empty, GmJoin, RoomJoin, TurnSubmit, TurnVote, type Master, type Voice } from '@drnd/shared';
 import { createRouter, type MasterRouter } from './master/router';
-import { isAudioHash } from './master/voice-cache';
+import { isAudioHash, pruneAudio } from './master/voice-cache';
 import { RoomError, RoomStore } from './rooms';
 import { TIMES, TurnError, TurnMachine } from './turn';
 
@@ -125,6 +125,7 @@ export async function buildApp(opts: AppOpts = {}) {
   }, 250);
   const sweeper = setInterval(() => {
     for (const code of rooms.sweep()) { routers.get(code)?.finish(); routers.delete(code); games.delete(code); last.delete(code); io.in(code).disconnectSockets(true); }
+    if (opts.audioDir) pruneAudio(opts.audioDir, 7 * 24 * 3600_000);
     const t = now();
     for (const [ip, hits] of createdBy) if (hits.every((x) => t - x >= 60_000)) createdBy.delete(ip);
   }, 60_000);

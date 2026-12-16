@@ -1,7 +1,16 @@
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, renameSync, utimesSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Voice, VoiceLine, VoiceResult } from '@drnd/shared';
 import { audioHash, mp3Ms } from './voice-cache';
+
+/** Escreve em .tmp e renomeia: /audio nunca serve arquivo pela metade (fica 1 ano no cache do navegador). */
+function writeAtomic(file: string, data: Buffer) {
+  const tmp = `${file}.${process.pid}.${Math.random().toString(36).slice(2)}.tmp`;
+  writeFileSync(tmp, data);
+  renameSync(tmp, file);
+}
+/** Marca uso recente: a limpeza apaga só o que ficou sem uso. */
+function touch(file: string) { try { const t = new Date(); utimesSync(file, t, t); } catch { /* corrida com a limpeza */ } }
 
 export type Cast = Record<string, { voiceId: string; style?: string }>;
 type Opts = { apiKey: string; model: string; cast: Cast; cacheDir: string; fetch?: typeof fetch };
@@ -35,9 +44,9 @@ export class ElevenLabsVoice implements Voice {
           },
         );
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        writeFileSync(file, Buffer.from(await res.arrayBuffer()));
+        writeAtomic(file, Buffer.from(await res.arrayBuffer()));
         chars += text.length;
-      }
+      } else touch(file);
       parts.push(readFileSync(file));
       hashes.push(h);
     }
@@ -46,7 +55,7 @@ export class ElevenLabsVoice implements Voice {
     const all = Buffer.concat(parts);
     const hash = audioHash(this.o.model, 'cena', hashes.join(','));
     const file = join(this.o.cacheDir, `${hash}.mp3`);
-    if (!existsSync(file)) writeFileSync(file, all);
+    if (!existsSync(file)) writeAtomic(file, all); else touch(file);
     return { clip: { hash, ms: mp3Ms(all.length) }, chars };
   }
 }
