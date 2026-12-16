@@ -40,3 +40,15 @@ export const CARDS: Card[] = [
   { id: 'elogio-exagerado', type: 'emocao', title: 'Elogio exagerado', skills: ['persuasao', 'performance'], effect: { npc: 'pato_calmo' } },
   { id: 'ponte-tem-dono', type: 'reviravolta', title: 'A ponte tem dono', skills: ['enganacao', 'percepcao'], effect: { npc: 'pato_furioso' } },
 ];
+
+/** Perícias sugeridas por situação (mesma ordem de SITUATIONS). O mestre escolhe entre elas primeiro. */
+export const SITUATION_SKILLS: Skill[][] = [
+  ['persuasao', 'enganacao'],
+  ['atletismo', 'acrobacia'],
+  ['atletismo', 'sobrevivencia'],
+  ['intimidacao', 'persuasao'],
+  ['atletismo', 'engenhoca'],
+  ['performance', 'enganacao'],
+  ['acrobacia', 'engenhoca'],
+  ['performance', 'intimidacao'],
+];
