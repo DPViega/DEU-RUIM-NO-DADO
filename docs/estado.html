@@ -63,7 +63,7 @@ img.ref{width:100%;border-radius:2mm;border:1px solid var(--line);display:block}
 </div>
 <div class="meta">
 <div><div class="k">Atualizado</div>16/12/2026</div>
-<div><div class="k">Código</div>9 commits no GitHub</div>
+<div><div class="k">Código</div>19 commits (branch <code>mestre-ia</code> ainda local)</div>
 <div><div class="k">Testes</div>63 unitários + e2e em 3 tamanhos de TV</div>
 <div><div class="k">Fase</div>Fatia pronta · playtest pendente</div>
 </div>
@@ -111,16 +111,17 @@ img.ref{width:100%;border-radius:2mm;border:1px solid var(--line);display:block}
 <tr><th>Área</th><th>Status</th><th>Como está hoje</th></tr>
 <tr><td>Regras do d20 e CD</td><td><span class="tag ok st">pronto</span></td><td>CD 12, +4 absurdo, −2 carta usada; 6 resultados de crítico a "deu ruim".</td></tr>
 <tr><td>Salas e tokens</td><td><span class="tag ok st">pronto</span></td><td>Código de 4 letras, token de 32 bytes, reconexão, sala expira após 60 min parada.</td></tr>
-<tr><td>Turno completo</td><td><span class="tag ok st">pronto</span></td><td>Escrever 60 s → votar 45 s → desempate → revelar → perícia → rolar → resultado → narrar.</td></tr>
+<tr><td>Turno completo</td><td><span class="tag ok st">pronto</span></td><td>Escrever 60 s → votar 45 s → desempate → revelar (mestre IA trava a perícia) → rolar → resultado → narração automática. Sem mestre humano.</td></tr>
 <tr><td>Tempo real e segurança</td><td><span class="tag ok st">pronto</span></td><td>Socket.IO, limite de eventos, limite de salas por IP, CORS fechado, Zod.</td></tr>
-<tr><td>QR do mestre</td><td><span class="tag ok st">pronto</span></td><td>Oculto; aparece só enquanto o botão é segurado.</td></tr>
+<tr><td>Mestre IA</td><td><span class="tag ok st">pronto</span></td><td>Gemini 3.5 Flash-Lite escolhe a perícia e escreve 6 narrações (~2 s). Bot de regras é a reserva. Prazo, disjuntor e teto de custo por sala.</td></tr>
+<tr><td>Voz</td><td><span class="tag ok st">pronto</span></td><td>ElevenLabs Flash (~0,7 s por fala), uma voz por personagem, cache em disco. Falhou: só texto no pergaminho.</td></tr>
+<tr><td>Mestre humano</td><td><span class="tag ok st">debug</span></td><td>Só com <code>/host?debug=1</code>. A TV tem o botão Começar.</td></tr>
 <tr><td>TV em vários tamanhos</td><td><span class="tag ok st">pronto</span></td><td>720p, 1080p e 4K no teste automático.</td></tr>
-<tr><td>Testes e bots</td><td><span class="tag ok st">pronto</span></td><td>63 testes Vitest, e2e com TV, mestre e 4 celulares (Chrome e Safari), bots.</td></tr>
+<tr><td>Testes e bots</td><td><span class="tag ok st">pronto</span></td><td>110 testes Vitest, e2e sem mestre com TV e 4 celulares (Chrome e Safari), bots.</td></tr>
 <tr><td>Visual final</td><td><span class="tag pv st">mockup</span></td><td>8 pranchas de referência em <code>docs/ref/mockups/</code>. Nada no código ainda.</td></tr>
 <tr><td>Cena da ponte</td><td><span class="tag pv st">rascunho</span></td><td>Retângulos + emoji. Camadas funcionam; falta arte.</td></tr>
 <tr><td>Tela de início e lobby</td><td><span class="tag pv st">rascunho</span></td><td>Título, 2 botões, código, QR e nomes. Sem logo, herói nem missão.</td></tr>
-<tr><td>Situações e narração</td><td><span class="tag pv st">rascunho</span></td><td>8 situações fixas e frases prontas. IA mestre na fase 3.</td></tr>
-<tr><td>Painel do mestre</td><td><span class="tag pv st">rascunho</span></td><td>Funciona; mostra nome técnico da etapa ("reveal").</td></tr>
+<tr><td>Situações e narração</td><td><span class="tag ok st">pronto</span></td><td>Narração da IA no pergaminho da TV; frases do bot de regras quando a IA falha.</td></tr>
 <tr><td>Missões</td><td><span class="tag pv st">aprovada</span></td><td>Missão A aprovada no papel; implementar depois do portão.</td></tr>
 <tr><td>Corações</td><td><span class="tag sp st">falta</span></td><td>5 corações e regra de perda decididos; nada no código.</td></tr>
 <tr><td>Cartas · complicações · heróis</td><td><span class="tag sp st">4/20 · 0/6 · 0/4</span></td><td>Heróis canônicos: Grik, Bramble, Sir Pipsqueak, Bloop.</td></tr>
@@ -138,8 +139,8 @@ img.ref{width:100%;border-radius:2mm;border:1px solid var(--line);display:block}
 <p class="lead">Prints do código atual, tirados pelo teste automático. Não são mockup.</p>
 <div class="shot"><img src="ref/telas/home.png" alt="Tela de início: título laranja, frase e dois botões"></div>
 <p class="cap"><b>Tela de início (1280×720).</b> Só título, frase e dois botões. Sem logo nem "como jogar".</p>
-<div class="shot" style="margin-top:4mm"><img src="ref/telas/tv-lobby.png" alt="Lobby na TV com código da sala, QR e botão para mostrar o QR do mestre"></div>
-<p class="cap"><b>Lobby na TV (1920×1080).</b> Código, QR do jogador e o botão "Segure para mostrar o QR do mestre". O QR do mestre não fica mais exposto.</p>
+<div class="shot" style="margin-top:4mm"><img src="ref/telas/tv-lobby.png" alt="Lobby na TV com código da sala, QR e botão Começar"></div>
+<p class="cap"><b>Lobby na TV (1920×1080).</b> Código, QR do jogador e o botão Começar. Mestre humano só com <code>?debug=1</code>.</p>
 <div class="ft"><span>Deu ruim no dado · estado</span><span>04</span></div>
 </div>
 
@@ -174,11 +175,11 @@ img.ref{width:100%;border-radius:2mm;border:1px solid var(--line);display:block}
 <!-- 07 MESTRE + DEFEITOS -->
 <div class="pg">
 <div class="hd"><b>DEU RUIM <i>NO DADO!</i></b><span>Telas hoje</span></div>
-<div class="k"><span>06</span>Painel do mestre e defeitos</div>
-<h2>Mestre e <em>defeitos</em></h2>
+<div class="k"><span>06</span>Mestre IA e defeitos</div>
+<h2>Mestre IA e <em>defeitos</em></h2>
 <div class="grid" style="grid-template-columns:46mm 46mm 1fr;align-items:start">
-<div><div class="shot"><img src="ref/telas/gm-lobby.png" alt="Painel do mestre no lobby"></div><p class="cap">Mestre no lobby.</p></div>
-<div><div class="shot"><img src="ref/telas/gm-skill.png" alt="Painel do mestre na revelação"></div><p class="cap">Mestre na revelação.</p></div>
+<div><div class="shot"><img src="ref/telas/cel-roll.png" alt="Celular do autor mostrando Role e a perícia travada"></div><p class="cap">Celular: "Role &lt;perícia&gt;".</p></div>
+<div><div class="shot"><img src="ref/telas/tv-narrate.png" alt="TV com resultado e narração no pergaminho"></div><p class="cap">TV: narração no pergaminho.</p></div>
 <div>
 <h3 style="margin-top:0">Defeitos e situação</h3>
 <table>
@@ -186,7 +187,7 @@ img.ref{width:100%;border-radius:2mm;border:1px solid var(--line);display:block}
 <tr><td>Placar cortado na TV</td><td><span class="tag ok">corrigido</span></td></tr>
 <tr><td>QR do mestre exposto</td><td><span class="tag ok">corrigido</span></td></tr>
 <tr><td>4K minúsculo, pato sobre a ponte no 720p</td><td><span class="tag ok">corrigido</span></td></tr>
-<tr><td>Etapa com nome técnico no mestre</td><td><span class="tag sp">aberto</span></td></tr>
+<tr><td>Etapa com nome técnico no mestre</td><td><span class="tag ok">saiu</span></td></tr>
 <tr><td>Cartas quebram em 2 linhas no celular</td><td><span class="tag sp">aberto</span></td></tr>
 <tr><td>Resultado sem dado rolando nem som</td><td><span class="tag pv">fase 0b</span></td></tr>
 <tr><td>Cena placeholder</td><td><span class="tag pv">fase 0b</span></td></tr>
@@ -288,7 +289,7 @@ img.ref{width:100%;border-radius:2mm;border:1px solid var(--line);display:block}
 <table>
 <tr><th>Etapa</th><th>Entregas</th></tr>
 <tr><td>Portão (agora)</td><td>Playtest com 3+ pessoas por 3 turnos, seguindo <code>docs/PLAYTEST.md</code>. Passa se: sem travar, clique → TV &lt; 300 ms, tempo morto mediano &lt; 10 s, carta usada em 2 de 3 turnos, grupo pede outro turno, TV ok num navegador de TV de verdade.</td></tr>
-<tr><td>Fase 1 · primeiro</td><td>Mestre IA antes da arte: turno sem mestre humano, Gemini narra e fala, bot de regras é o fallback. O playtest de 16/12 mediu 83 s de tempo morto com mestre humano. Portão novo: espera do sistema &lt; 10 s. Depois, playtest de novo.</td></tr>
+<tr><td>Fase 1 · primeiro</td><td>Mestre IA antes da arte: turno sem mestre humano, Gemini narra, ElevenLabs fala, bot de regras é o fallback. <b>Feito no código</b> (falta merge). Antes: 83 s de tempo morto com mestre humano. Portão novo: espera do sistema &lt; 10 s (7 s já são fixos). Próximo: playtest com IA e voz.</td></tr>
 <tr><td>Fase 0b · arte</td><td>Palco em tela cheia (a TV deixa a faixa de cena de 44vh). Ponte final em camadas, Pato calmo/curioso/furioso, Pescador e barraca de peixe, 4 heróis. Kit de interface: pergaminho, corações, impacto, d20 rolando, carta voando. Logo na tela de início e sons básicos.</td></tr>
 <tr><td>Fase 1 · jogo completo</td><td>1 missão completa com desvios, corações, curta/longa, tela de início e lobby com herói e missão, 20 cartas + 6 complicações, turno final, placar e vencedor, troca de TV, turno em equipe, botão "Começar" na TV (tela cheia + Wake Lock + áudio).</td></tr>
 <tr><td>Fase 2</td><td>Pôster final, objetivos secretos, mais missões nos mesmos locais.</td></tr>

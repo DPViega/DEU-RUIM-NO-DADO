@@ -287,9 +287,10 @@ Motivo: no playtest de 16/12/2026, o único turno registrado teve **83 s de temp
   - `RuleMaster`: bot de regras, sempre disponível, sem IA. É o fallback.
   - `GeminiMaster`: agora, pela API do Gemini, por decisão do Filipe.
   - `OllamaMaster`: depois, rodando na staycloud.
-  - Os três seguem o mesmo contrato Zod em `shared/`. A troca é feita por `MASTER=rules|gemini|ollama` e `VOICE=none|gemini|piper`.
+  - Os três seguem o mesmo contrato Zod em `shared/`. A troca é feita por `MASTER=rules|gemini|ollama` e `VOICE=none|elevenlabs|piper`.
+- **Medição (tarefa 0, 16/12/2026):** texto `gemini-3.5-flash-lite` com mediana ~2,0 s e as 6 faixas válidas (o `gemini-3.8-flash` deu 503 e timeout no preview). Voz ElevenLabs `eleven_flash_v2_5` em 0,63 a 0,69 s por fala. Elenco em `server/content/cast.json`: narrador George, Pato Callum, Pato Rei Bill, Dona Marmita Jessica, Eco River.
 - **Uma chamada de texto por turno.** Ela sai quando a votação fecha e tem prazo até o início da rolagem. Devolve a perícia e as narrações das 6 faixas. Quando o dado cai, o servidor só escolhe a faixa, sem esperar nova chamada.
-- **Voz:** sai depois do dado. Narrador e Pato têm vozes diferentes. O prazo é 6 s; se estourar, fica só o texto no pergaminho. Falas fixas ficam em cache em disco: abertura, situações da missão, 1 e 20 naturais e as frases-modelo.
+- **Voz:** ElevenLabs (não Gemini TTS), sai depois do dado. Narrador e Pato têm vozes diferentes. Teto por sala conta tokens do Gemini e caracteres do ElevenLabs, com disjuntor separado para texto e voz. O prazo é 6 s; se estourar, fica só o texto no pergaminho. Falas fixas ficam em cache em disco: abertura, situações da missão, 1 e 20 naturais e as frases-modelo.
 - **Perícia sem IA (fallback):** as perícias sugeridas pelo turno somam 2 pontos por palavra-chave encontrada, e as outras somam 1. O texto é comparado sem acento. Em empate, vence a primeira sugerida. Nada é sorteado.
 - **Falhas:**
   - Prazo estourado, JSON inválido ou erro da API: entra o `RuleMaster`.

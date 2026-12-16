@@ -26,12 +26,12 @@ Todo mundo olha a mesma cena na TV. Cada um, no próprio celular, escolhe até 2
       ▲                                                               │
       │                                                   "usou a carta?" 👍/👎
       │                                                               │
- narração ◄── a carta muda a cena ◄── autor rola o d20 ◄── mestre escolhe a perícia
+ narração ◄── a carta muda a cena ◄── autor rola o d20 ◄── mestre IA trava a perícia
 ```
 
 **Ninguém trapaceia o dado:**
 
-- A votação escolhe a **ideia**. O d20 decide o **resultado**. Quem narra é o mestre (depois, uma IA local). Mestre e IA nunca decidem quem ganha.
+- A votação escolhe a **ideia**. O d20 decide o **resultado**. Quem narra é o mestre IA (ou o bot de regras). A IA nunca decide dado, CD nem quem ganha.
 - O dado é rolado **no servidor** (`crypto.randomInt`), nunca no celular.
 - A dificuldade (CD) segue uma fórmula aberta: base da cena, **+4** se a maioria achou a ideia absurda, **−2** se a carta combina com a perícia e o grupo confirma que ela foi usada.
 - **1 natural = DEU RUIM.** A ponte quebra, o Pato surta e você ganha uma complicação na mão.
@@ -60,11 +60,11 @@ Todo mundo olha a mesma cena na TV. Cada um, no próprio celular, escolhe até 2
 | Linguagem | TypeScript (strict) | Cartas, estado e eventos tipados de ponta a ponta |
 | Regras | `shared/` puro + Zod | O mesmo código valida no servidor e no cliente |
 | Servidor | Node + Fastify + Socket.IO | Salas em tempo real; o servidor decide tudo |
-| Cliente | Vite + React + Tailwind | Telas `/host` (TV), `/play` (celular) e `/gm` (mestre) |
+| Cliente | Vite + React + Tailwind | Telas `/host` (TV) e `/play` (celular); `/gm` só para depuração |
 | Estado | Memória do processo | Redis entra só no primeiro playtest público |
 | Testes | Vitest + Playwright | Das regras até o turno completo com TV e celulares |
 
-Sem API paga. A IA mestre (fase 3) vai rodar localmente com Ollama.
+Mestre: bot de regras sem custo, ou IA (Gemini para texto, ElevenLabs para voz) quando configurada. Copie `.env.example` para `.env` e preencha as chaves; elas ficam só no servidor. `MASTER=rules` e `VOICE=none` jogam sem nada pago.
 
 ## Rodando
 
@@ -103,7 +103,8 @@ DESIGN.md fonte de verdade visual: paleta, tipografia, telas
 - [ ] Arte final pixel 16-bit da ponte
 - [ ] Quest completa de 8 turnos, troca de TV, turno em equipe, sons, anti-troll
 - [ ] Pôster final compartilhável e objetivos secretos
-- [ ] IA mestre local + voz em pt-BR
+- [x] Mestre IA (Gemini) + voz (ElevenLabs), com bot de regras como reserva
+- [ ] Mestre IA local (Ollama) na staycloud
 
 ## Documentos
 
