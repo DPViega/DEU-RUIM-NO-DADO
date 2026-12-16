@@ -1,7 +1,7 @@
 import type { Layers } from './skills';
 import type { Outcome } from './rules';
 
-export type Phase = 'lobby' | 'write' | 'vote' | 'tiebreak' | 'reveal' | 'skill' | 'roll' | 'result' | 'narrate';
+export type Phase = 'lobby' | 'write' | 'vote' | 'tiebreak' | 'reveal' | 'roll' | 'result' | 'narrate';
 
 export type PublicAnswer = { id: string; text: string; cardIds: string[]; authorId?: string; votes?: number };
 
@@ -23,4 +23,10 @@ export type PublicRoomState = {
   roll: number | null;
   outcome: Outcome | null;
   layers: Layers;
+  /** Por que o sistema escolheu a perícia (mostrado na TV). */
+  skillReason: string | null;
+  narration: string | null;
+  npcLine: string | null;
+  /** Áudio da narração em /audio/:hash, quando a voz chegou. */
+  audioHash: string | null;
 };

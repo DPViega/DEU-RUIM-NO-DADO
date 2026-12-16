@@ -90,8 +90,6 @@ function mestre(hostToken: string) {
     const key = `${st.phase}:${st.deadline ?? ''}:${st.roll ?? ''}`;
     if (acted.has(key)) return;
     if (st.phase === 'lobby' && st.players.length >= 3) { acted.add(key); await wait(3000); await call('turn:start'); log('começou o turno'); }
-    if (st.phase === 'skill') { acted.add(key); await wait(2000); const sk = pick([...SKILLS]); await call('dm:skill', { skill: sk }); log('perícia:', sk); }
-    if (st.phase === 'narrate') { acted.add(key); await wait(4000); await call('dm:next'); log('próximo turno'); }
   });
 }
 

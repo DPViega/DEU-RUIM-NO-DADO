@@ -126,14 +126,14 @@ test('tie broken among tied only', () => {
   expect([a0, a1]).toContain(s.winnerId);
 });
 
-function toRoll(opts: { absurdVotes: number; totalVotes: number; others?: number; cards?: string[]; thumbs?: boolean[]; skill?: string }) {
+function toRoll(opts: { absurdVotes: number; totalVotes: number; others?: number; cards?: string[]; thumbs?: boolean[]; text?: string }) {
   const n = 1 + opts.totalVotes + (opts.others ?? 0);
   const env = setup(n);
   const { m, ids } = env;
-  say(m, 'p0', 'vencedora', opts.cards ?? []);
+  say(m, 'p0', opts.text ?? 'vencedora', opts.cards ?? []);
   say(m, 'p1', 'outra');
   ids.slice(2).forEach((id) => say(m, id));
-  const w = answerOf(m, 'vencedora'), o = answerOf(m, 'outra');
+  const w = answerOf(m, opts.text ?? 'vencedora'), o = answerOf(m, 'outra');
   const voters = ids.slice(1);
   voters.forEach((id, i) => {
     if (i < opts.totalVotes) m.vote(id, { answerId: w, absurd: i < opts.absurdVotes });
@@ -142,7 +142,6 @@ function toRoll(opts: { absurdVotes: number; totalVotes: number; others?: number
   m.vote('p0', { answerId: o, absurd: false });
   (opts.thumbs ?? []).forEach((used, i) => m.cardUsedVote(voters[i], used));
   env.adv(TIMES.reveal);
-  m.chooseSkill((opts.skill ?? 'atletismo') as never);
   return env;
 }
 
@@ -159,7 +158,7 @@ test('card bonus needs thumbs up majority', () => {
   const c = ['machado-cego'];
   expect(toRoll({ absurdVotes: 0, totalVotes: 3, cards: c, thumbs: [true, true, false] }).m.publicState().dc).toBe(10);
   expect(toRoll({ absurdVotes: 0, totalVotes: 3, cards: c, thumbs: [true, false, false] }).m.publicState().dc).toBe(12);
-  expect(toRoll({ absurdVotes: 0, totalVotes: 3, cards: c, thumbs: [true, true, true], skill: 'medicina' }).m.publicState().dc).toBe(12);
+  expect(toRoll({ absurdVotes: 0, totalVotes: 3, cards: c, thumbs: [true, true, true], text: 'curamos o ferido' }).m.publicState().dc).toBe(12);
 });
 
 test('author cannot vote card used', () => {
@@ -195,16 +194,16 @@ test('winner scores 1 point per vote', () => {
   expect(m.publicState().players.find((p) => p.id === 'p0')!.score).toBe(3);
 });
 
-test('result then narrate waits for gm', () => {
+test('narrate advances on its own, no gm', () => {
   const env = toRoll({ absurdVotes: 0, totalVotes: 2 });
   env.m.roll('p0');
   expect(env.m.publicState().phase).toBe('result');
+  expect(env.m.publicState().narration).toBeTruthy();
   env.adv(TIMES.result);
   expect(env.m.publicState().phase).toBe('narrate');
-  env.adv(10 * 60_000);
-  expect(env.m.publicState().phase).toBe('narrate');
-  env.m.nextTurn();
+  env.adv(60_000);
   expect(env.m.publicState().phase).toBe('write');
+  expect(env.m.publicState().turn).toBe(2);
 });
 
 test('hand refills to 4 each turn', () => {
@@ -213,16 +212,15 @@ test('hand refills to 4 each turn', () => {
   expect(env.m.handOf('p0')).toHaveLength(2);
   env.adv(TIMES.write);          // 1 resposta: vence direto
   env.adv(TIMES.reveal);         // ninguém votou a carta
-  env.m.chooseSkill('atletismo');
   env.m.roll('p0');
   env.adv(TIMES.result);
-  env.m.nextTurn();
+  env.m.skip();
   expect(env.m.handOf('p0')).toHaveLength(4);
 });
 
-test('nextTurn only from narrate', () => {
+test('skip only from narrate', () => {
   const env = setup(3);
-  expect(() => env.m.nextTurn()).toThrow('WRONG_PHASE');
+  expect(() => env.m.skip()).toThrow('WRONG_PHASE');
 });
 
 test('roll auto-resolves when author does not roll', () => {
@@ -249,7 +247,7 @@ test('score hidden during tiebreak', () => {
 test('reveal is short when winner has no card', () => {
   const env = toRollNoSkill();
   env.adv(TIMES.revealNoCard);
-  expect(env.m.publicState().phase).toBe('skill');
+  expect(env.m.publicState().phase).toBe('roll');
   expect(() => env.m.cardUsedVote('p1', true)).toThrow('WRONG_PHASE');
 });
 
@@ -284,11 +282,10 @@ test('metrics emitted on next turn', () => {
   t = 9_000; m.vote('p1', { answerId: w, absurd: false }); m.vote('p2', { answerId: w, absurd: false });
   m.vote('p0', { answerId: answerOf(m, 'y'), absurd: false });
   m.cardUsedVote('p1', true); m.cardUsedVote('p2', true);
-  t = 12_000; m.chooseSkill('atletismo');
   t = 14_000; m.roll('p0');
   t = 16_000; m.tick();
-  t = 30_000; m.nextTurn();
-  expect(got).toEqual([{ writeMs: 5_000, voteMs: 4_000, deadMs: 7_000, narrateMs: 14_000, cardUsed: true }]);
+  t = 30_000; m.skip();
+  expect(got).toEqual([{ writeMs: 5_000, voteMs: 4_000, rollThinkMs: 5_000, systemWaitMs: 0, narrateMs: 14_000, cardUsed: true, master: 'rules', voice: false }]);
 });
 
 test('each turn has a situation', () => {

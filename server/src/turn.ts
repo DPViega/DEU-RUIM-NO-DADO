@@ -1,18 +1,38 @@
 import {
-  applyOutcome, CARDS, SITUATIONS, computeDC, resolveRoll, SCENE_BRIDGE,
-  type Card, type Layers, type Outcome, type Phase, type PublicRoomState, type Skill, type TurnSubmit, type TurnVote,
+  applyOutcome, CARDS, HEROES, SITUATIONS, SITUATION_SKILLS, computeDC, resolveRoll, SCENE_BRIDGE, SCENE_BRIDGE_CATALOG,
+  type Card, type Layers, type MasterInput, type MasterOutput, type Outcome, type Phase, type PublicRoomState,
+  type Skill, type TurnSubmit, type TurnVote, type VoiceClip,
 } from '@drnd/shared';
+import { RuleMaster, ruleBand } from './master/rule-master';
 import { newToken } from './tokens';
 
-export const TIMES = { write: 60_000, vote: 45_000, tiebreak: 3_000, reveal: 15_000, revealNoCard: 5_000, roll: 20_000, result: 2_000 } as const;
+const rules = new RuleMaster();
+
+export const TIMES = {
+  write: 60_000, vote: 45_000, tiebreak: 3_000, reveal: 15_000, revealNoCard: 5_000, roll: 20_000, result: 2_000,
+  /** Narração: no mínimo isto, mais o tempo de leitura ou do áudio, mais a folga. */
+  narrateMin: 6_000, narrateTail: 3_000, readPerChar: 60, voiceTimeout: 6_000,
+} as const;
 export const HAND_SIZE = 4;
 
 export class TurnError extends Error {}
 
 type TPlayer = { id: string; name: string; connected: boolean; score: number; hand: Card[] };
 type Answer = { id: string; authorId: string; text: string; cardIds: string[]; votes: { voterId: string; absurd: boolean }[] };
-export type TurnMetrics = { writeMs: number; voteMs: number; deadMs: number; narrateMs: number; cardUsed: boolean };
-export type TurnOpts = { now: () => number; rand: (min: number, max: number) => number; onMetrics?: (m: TurnMetrics) => void };
+/** rollThinkMs = autor pensando antes de rolar; systemWaitMs = espera pelo sistema (critério do portão). */
+export type TurnMetrics = {
+  writeMs: number; voteMs: number; rollThinkMs: number; systemWaitMs: number; narrateMs: number;
+  cardUsed: boolean; master: string; voice: boolean;
+};
+export type TurnOpts = {
+  now: () => number;
+  rand: (min: number, max: number) => number;
+  onMetrics?: (m: TurnMetrics) => void;
+  /** Pede o plano a um mestre externo. A resposta volta por acceptPlan(turnKey, …). */
+  requestPlan?: (turnKey: number, input: MasterInput) => void;
+  /** Pede a voz da narração. A resposta volta por acceptVoice(turnKey, …). */
+  requestVoice?: (turnKey: number, narration: string, npcLine: string) => void;
+};
 
 export class TurnMachine {
   private players = new Map<string, TPlayer>();
@@ -30,6 +50,17 @@ export class TurnMachine {
   private layers: Layers = { ...SCENE_BRIDGE.layers };
   private marks: Partial<Record<Phase, number>> = {};
   private turn = 0;
+  private plan: MasterOutput | null = null;
+  private planSource = 'rules';
+  private skillReason: string | null = null;
+  private narration: string | null = null;
+  private npcLine: string | null = null;
+  private audioHash: string | null = null;
+  private rolled = false;
+  private textAt: number | null = null;
+  private voiceAt: number | null = null;
+  private voiceAsked = false;
+  private recent: string[] = [];
 
   constructor(public opts: TurnOpts) {}
 
@@ -48,10 +79,36 @@ export class TurnMachine {
 
   start(): void { this.need('lobby'); this.resetTurn(); }
 
-  /** Só o mestre, só na narração. */
-  nextTurn(): void {
+  /** Host/debug: pula o resto da narração. O turno também avança sozinho. */
+  skip(): void {
     this.need('narrate');
     this.resetTurn();
+  }
+  nextTurn(): void { this.skip(); }
+
+  /** Chave do turno atual: respostas de mestre/voz com outra chave são ignoradas. */
+  get turnKey(): number { return this.turn; }
+
+  /**
+   * Plano de um mestre externo. Antes da rolagem começar, troca tudo.
+   * Durante a rolagem, só as narrações: a perícia já travou. Depois do dado, nada.
+   */
+  acceptPlan(turnKey: number, out: MasterOutput): void {
+    if (turnKey !== this.turn || this.rolled || !this.plan) return;
+    if (this.phase === 'roll') {
+      this.plan = { ...this.plan, outcomes: { ...this.plan.outcomes, ...out.outcomes } };
+    } else if (this.phase === 'reveal' || this.phase === 'tiebreak') {
+      this.plan = { ...out, outcomes: { ...this.plan.outcomes, ...out.outcomes } };
+    } else return;
+    this.planSource = 'external';
+  }
+
+  acceptVoice(turnKey: number, clip: VoiceClip | null): void {
+    if (turnKey !== this.turn || this.voiceAt !== null) return;
+    this.voiceAt = this.opts.now();
+    if (!clip) return;
+    this.audioHash = clip.hash;
+    if (this.phase === 'narrate') this.deadline = Math.max(this.deadline ?? 0, this.opts.now() + clip.ms + TIMES.narrateTail);
   }
 
   private resetTurn(): void {
@@ -60,6 +117,8 @@ export class TurnMachine {
     for (const p of this.players.values()) p.hand = [...CARDS].slice(0, HAND_SIZE);
     this.answers = []; this.winnerId = null; this.tiedIds = []; this.cardUsed.clear();
     this.skill = null; this.dc = null; this.rollValue = null; this.outcome = null; this.marks = {};
+    this.plan = null; this.planSource = 'rules'; this.skillReason = null; this.narration = null; this.npcLine = null;
+    this.audioHash = null; this.rolled = false; this.textAt = null; this.voiceAt = null; this.voiceAsked = false;
     this.enter('write', TIMES.write);
   }
 
@@ -97,13 +156,14 @@ export class TurnMachine {
     this.checkEarlyEnd();
   }
 
-  chooseSkill(skill: Skill): void {
-    this.need('skill');
+  /** Trava a perícia (a do mestre externo se chegou, senão a do mestre de regras) e abre a rolagem. */
+  private lockSkill(): void {
     const w = this.winner()!;
+    const skill = this.plan!.skill as Skill;
     this.skill = skill;
-    const absurd = w.votes.filter((v) => v.absurd).length * 2 > w.votes.length;
+    this.skillReason = this.plan!.reason;
     const matches = this.winnerCards().some((c) => c.skills.includes(skill));
-    this.dc = computeDC(SCENE_BRIDGE.baseDC, absurd, matches && this.cardWasUsed());
+    this.dc = computeDC(SCENE_BRIDGE.baseDC, this.isAbsurd(w), matches && this.cardWasUsed());
     this.enter('roll', TIMES.roll);
   }
 
@@ -114,12 +174,28 @@ export class TurnMachine {
   }
 
   private doRoll(): void {
+    this.rolled = true;
     this.rollValue = this.opts.rand(1, 21);
-    this.outcome = resolveRoll(this.rollValue, this.dc!);
+    const outcome = resolveRoll(this.rollValue, this.dc!);
+    this.outcome = outcome;
     const cards = this.winnerCards();
     const card = cards.find((c) => this.skill && c.skills.includes(this.skill)) ?? cards[0] ?? null;
-    this.layers = applyOutcome(this.layers, card, this.outcome);
+    const band = this.plan!.outcomes[outcome] ?? ruleBand(this.input(), outcome);
+    this.layers = mergeLayers(this.layers, applyOutcome(this.layers, card, outcome), card, band.layers);
+    this.narration = band.narration;
+    this.npcLine = band.npcLine || null;
+    this.recent = [...this.recent, band.narration.slice(0, 120)].slice(-3);
     this.enter('result', TIMES.result);
+    this.textAt = this.opts.now();
+    if (this.opts.requestVoice) {
+      this.voiceAsked = true;
+      this.opts.requestVoice(this.turn, band.narration, band.npcLine);
+    }
+  }
+
+  private enterNarrate(): void {
+    const chars = (this.narration ?? '').length + (this.npcLine ?? '').length;
+    this.enter('narrate', Math.max(TIMES.narrateMin, chars * TIMES.readPerChar) + TIMES.narrateTail);
   }
 
   tick(): void {
@@ -128,14 +204,15 @@ export class TurnMachine {
       case 'write': return this.closeWrite();
       case 'vote': return this.closeVote();
       case 'tiebreak': return this.enterReveal();
-      case 'reveal': return this.enter('skill', null);
+      case 'reveal': return this.lockSkill();
       case 'roll': return this.doRoll(); // autor sumiu: servidor rola por ele
-      case 'result': return this.enter('narrate', null);
+      case 'result': return this.enterNarrate();
+      case 'narrate': return this.resetTurn();
     }
   }
 
   publicState(code = ''): PublicRoomState {
-    const revealed = ['reveal', 'skill', 'roll', 'result', 'narrate'].includes(this.phase);
+    const revealed = ['reveal', 'roll', 'result', 'narrate'].includes(this.phase);
     const listed = this.phase !== 'write' && this.phase !== 'lobby';
     return {
       code,
@@ -158,6 +235,10 @@ export class TurnMachine {
       roll: this.rollValue,
       outcome: this.outcome,
       layers: this.layers,
+      skillReason: this.phase === 'roll' || this.rolled ? this.skillReason : null,
+      narration: this.rolled && this.phase !== 'roll' ? this.narration : null,
+      npcLine: this.rolled && this.phase !== 'roll' ? this.npcLine : null,
+      audioHash: this.audioHash,
     };
   }
 
@@ -172,7 +253,11 @@ export class TurnMachine {
       [this.answers[i], this.answers[j]] = [this.answers[j], this.answers[i]];
     }
     for (const a of this.answers) a.id = newToken().slice(0, 8);
-    if (this.answers.length === 0) return this.enter('result', TIMES.result);
+    if (this.answers.length === 0) {
+      this.narration = 'Ninguém disse nada. O Pato boceja e a cena segue.';
+      this.rolled = true;
+      return this.enter('result', TIMES.result);
+    }
     if (this.answers.length === 1) { this.winnerId = this.answers[0].id; return this.enterReveal(); }
     this.enter('vote', TIMES.vote);
   }
@@ -191,7 +276,34 @@ export class TurnMachine {
     const w = this.winner()!;
     this.must(w.authorId).score += w.votes.length;
     this.enter('reveal', this.winnerCards().length ? TIMES.reveal : TIMES.revealNoCard);
+    const input = this.input();
+    this.plan = rules.planSync(input, this.winnerCards().flatMap((c) => c.skills));
+    this.opts.requestPlan?.(this.turn, input);
   }
+
+  /** Entrada do mestre: só heróis, nunca o nome real do jogador. */
+  private input(): MasterInput {
+    const w = this.winner()!;
+    const idx = (this.turn - 1) % SITUATIONS.length;
+    const card = this.winnerCards()[0];
+    return {
+      v: 1, lang: 'pt-BR', rating: 'livre',
+      turn: { n: this.turn, total: SITUATIONS.length, sceneId: SCENE_BRIDGE.id, prompt: SITUATIONS[idx], suggestedSkills: SITUATION_SKILLS[idx] },
+      scene: { catalog: SCENE_BRIDGE_CATALOG, current: { ...this.layers }, npc: { id: 'pato', name: 'Pato', mood: this.layers.npc } },
+      party: { hearts: 5, heroes: [...this.players.keys()].map((id) => this.heroOf(id)) },
+      winner: { hero: this.heroOf(w.authorId), text: w.text.slice(0, 200), card: card ? { id: card.id, name: card.title, type: card.type } : null, absurd: this.isAbsurd(w) },
+      recent: this.recent,
+    };
+  }
+
+  /** Herói por ordem de entrada. Até existir escolha de herói (fase 1). */
+  private heroOf(id: string): string {
+    const i = [...this.players.keys()].indexOf(id);
+    const h = HEROES[i % HEROES.length];
+    return i < HEROES.length ? h : `${h} ${Math.floor(i / HEROES.length) + 1}`;
+  }
+
+  private isAbsurd(w: Answer): boolean { return w.votes.filter((v) => v.absurd).length * 2 > w.votes.length; }
 
   private checkEarlyEnd(): void {
     const connected = [...this.players.values()].filter((p) => p.connected).map((p) => p.id);
@@ -199,7 +311,7 @@ export class TurnMachine {
     else if (this.phase === 'vote' && connected.every((id) => this.done.has(id))) this.closeVote();
     else if (this.phase === 'reveal' && this.winnerCards().length > 0) {
       const author = this.winner()?.authorId;
-      if (connected.filter((id) => id !== author).every((id) => this.cardUsed.has(id))) this.enter('skill', null);
+      if (connected.filter((id) => id !== author).every((id) => this.cardUsed.has(id))) this.lockSkill();
     }
   }
 
@@ -226,10 +338,21 @@ export class TurnMachine {
     this.opts.onMetrics?.({
       writeMs: (m.vote ?? m.reveal ?? m.result ?? now) - (m.write ?? now),
       voteMs: m.vote !== undefined ? voteEnd - m.vote : 0,
-      deadMs: (m.narrate ?? now) - voteEnd,
+      rollThinkMs: m.roll !== undefined && m.result !== undefined ? m.result - m.roll : 0,
+      systemWaitMs: this.systemWait(),
       narrateMs: now - (m.narrate ?? now),
       cardUsed: this.cardWasUsed(),
+      master: this.planSource,
+      voice: this.audioHash !== null,
     });
+  }
+
+  /** Espera do sistema: do texto pronto até a voz chegar (ou o prazo dela). Sem voz pedida, 0. */
+  private systemWait(): number {
+    if (this.textAt === null) return 0;
+    const textLate = Math.max(0, this.textAt - ((this.marks.result ?? this.textAt)));
+    if (!this.voiceAsked) return textLate;
+    return textLate + Math.min(TIMES.voiceTimeout, (this.voiceAt ?? this.textAt + TIMES.voiceTimeout) - this.textAt);
   }
 
   private need(phase: Phase): void { if (this.phase !== phase) throw new TurnError('WRONG_PHASE'); }
@@ -238,4 +361,20 @@ export class TurnMachine {
     if (!p) throw new TurnError('NOT_IN_ROOM');
     return p;
   }
+}
+
+/**
+ * Camadas finais: o servidor vence. A IA só mexe em camada que o resultado/carta não tocaram,
+ * e só com valor do catálogo da cena.
+ */
+function mergeLayers(prev: Layers, server: Layers, card: Card | null, ai: Record<string, string>): Layers {
+  const out: Record<string, string> = { ...prev };
+  for (const [k, v] of Object.entries(ai)) {
+    const allowed = (SCENE_BRIDGE_CATALOG as Record<string, string[]>)[k];
+    if (allowed?.includes(v)) out[k] = v;
+  }
+  for (const k of Object.keys(server) as (keyof Layers)[]) {
+    if (server[k] !== prev[k] || (card?.effect && k in card.effect)) out[k] = server[k];
+  }
+  return out as Layers;
 }

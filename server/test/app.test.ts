@@ -78,10 +78,10 @@ test('full turn over sockets', async () => {
   const mine = (i: number) => st.answers.find((a) => a.text === `ideia ${i}`)!.id;
   await call(ps[0], 'turn:vote', { answerId: mine(1), absurd: false });
   await call(ps[2], 'turn:vote', { answerId: mine(1), absurd: false });
-  const revealP = until(gm, (s) => s.phase === 'skill');
+  const revealP = until(gm, (s) => s.phase === 'roll');
   await call(ps[1], 'turn:vote', { answerId: mine(0), absurd: false });
-  await revealP; // revelação sem carta: 5 s
-  expect(await call(gm, 'dm:skill', { skill: 'atletismo' })).toEqual({ ok: true });
+  const rolling = await revealP; // revelação sem carta: 5 s; perícia escolhida pelo sistema
+  expect(rolling.skill).not.toBeNull();
   expect(await call(ps[0], 'dice:roll')).toEqual({ error: 'NOT_YOUR_ROLL' });
   const done = until(gm, (s) => s.phase === 'result');
   expect(await call(ps[1], 'dice:roll')).toEqual({ ok: true });

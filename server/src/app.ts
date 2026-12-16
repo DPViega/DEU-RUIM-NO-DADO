@@ -151,8 +151,7 @@ export async function buildApp(opts: AppOpts = {}) {
     on('turn:submit', TurnSubmit, (b) => { game().submit(player(), b); });
     on('turn:vote', TurnVote, (b) => { game().vote(player(), b); });
     on('turn:cardUsed', CardUsedVote, ({ used }) => { game().cardUsedVote(player(), used); });
-    on('dm:skill', DmSkill, ({ skill }) => { gm().chooseSkill(skill); });
-    on('dm:next', Empty, () => { gm().nextTurn(); });
+    on('dm:next', Empty, () => { gm().skip(); });
     on('dice:roll', Empty, () => { game().roll(player()); });
 
     socket.on('disconnect', () => {

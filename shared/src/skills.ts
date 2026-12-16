@@ -52,3 +52,13 @@ export const SITUATION_SKILLS: Skill[][] = [
   ['acrobacia', 'engenhoca'],
   ['performance', 'intimidacao'],
 ];
+
+/** Catálogo de camadas da ponte: tudo que a arte sabe desenhar. Camada fora daqui é descartada. */
+export const SCENE_BRIDGE_CATALOG: Record<keyof Layers, string[]> = {
+  bridge: ['inteira', 'rachada', 'quebrada'],
+  weather: ['limpo', 'chuva'],
+  npc: ['pato_calmo', 'pato_furioso'],
+};
+
+/** Heróis canônicos. A IA só recebe estes nomes, nunca o nome real do jogador. */
+export const HEROES = ['Grik', 'Bramble', 'Sir Pipsqueak', 'Bloop'] as const;
