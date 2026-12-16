@@ -1,8 +1,23 @@
 {
   "_doc": "Elenco de vozes do ElevenLabs. Cada personagem aponta para um voice ID. Vazio = personagem sem voz (só texto). Voice ID não é segredo; a chave fica no .env.",
-  "narrador": { "voiceId": "", "style": "narrador de RPG brasileiro, dramático" },
-  "pato": { "voiceId": "", "style": "pato mal-humorado, agudo" },
-  "pato_rei": { "voiceId": "", "style": "pato nobre, solene" },
-  "dona_marmita": { "voiceId": "", "style": "taverneira simpática e esperta" },
-  "eco": { "voiceId": "", "style": "eco de caverna, sussurrado" }
+  "narrador": {
+    "voiceId": "JBFqnCBsd6RMkjVDRZzb",
+    "style": "narrador de RPG brasileiro, dramático"
+  },
+  "pato": {
+    "voiceId": "N2lVS1w4EtoT3dr4eOWO",
+    "style": "pato mal-humorado, agudo"
+  },
+  "pato_rei": {
+    "voiceId": "pqHfZKP75CvOlQylNhV4",
+    "style": "pato nobre, solene"
+  },
+  "dona_marmita": {
+    "voiceId": "cgSgspJ2msm6clMCkdW9",
+    "style": "taverneira simpática e esperta"
+  },
+  "eco": {
+    "voiceId": "SAz9YHcvj6GT2YYXdXww",
+    "style": "eco de caverna, sussurrado"
+  }
 }
