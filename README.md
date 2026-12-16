@@ -76,14 +76,17 @@ npm test                      # regras, salas, máquina do turno e sockets
 npm run start -w server       # servidor em http://localhost:3001
 ```
 
-O cliente (`client/`) entra na próxima etapa da fatia vertical.
+```bash
+npm run dev -w client        # TV em http://localhost:5173/host, celular em /play
+npm run e2e                  # turno completo no navegador (Chromium + WebKit)
+```
 
 ## Estrutura
 
 ```
 shared/   regras do dado, catálogo de cartas, schemas Zod, tipos do estado
 server/   salas, tokens, máquina do turno, Fastify + Socket.IO
-client/   TV, celular e mestre (em construção)
+client/   TV (/host), celular (/play) e mestre (/gm)
 docs/     brainstorm, plano, mockups e referências visuais
 DESIGN.md fonte de verdade visual: paleta, tipografia, telas
 ```
@@ -94,8 +97,9 @@ DESIGN.md fonte de verdade visual: paleta, tipografia, telas
 - [x] Salas, tokens com hash, reconexão, timeout por inatividade
 - [x] Máquina do turno: timers, votação anônima, empate, absurdo, "usou a carta?"
 - [x] Servidor em tempo real
-- [ ] Telas provisórias (TV, celular, mestre)
-- [ ] Teste ponta a ponta + **portão da fatia vertical**: 3 turnos com gente de verdade
+- [x] Telas provisórias (TV, celular, mestre)
+- [x] Teste ponta a ponta (TV + mestre + 4 celulares, 1 no WebKit)
+- [ ] **Portão da fatia vertical**: 3 turnos com gente de verdade
 - [ ] Arte final pixel 16-bit da ponte
 - [ ] Quest completa de 8 turnos, troca de TV, turno em equipe, sons, anti-troll
 - [ ] Pôster final compartilhável e objetivos secretos

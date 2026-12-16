@@ -3,6 +3,7 @@ import { hashToken, newToken } from './tokens';
 
 export const MAX_PLAYERS = 6;
 export const INACTIVITY_MS = 60 * 60_000;
+export const MAX_ROOMS = 500;
 const LETTERS = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
 
 export type Player = { id: string; name: string; tokenHash: string; socketId: string | null };
@@ -15,6 +16,7 @@ export class RoomStore {
   constructor(private now: () => number) {}
 
   create(): { code: string; hostToken: string } {
+    if (this.rooms.size >= MAX_ROOMS) throw new RoomError('SERVER_FULL');
     let code: string;
     do code = Array.from({ length: 4 }, () => LETTERS[randomInt(LETTERS.length)]).join('');
     while (this.rooms.has(code));
@@ -58,12 +60,13 @@ export class RoomStore {
     return old && old !== socketId ? { kickedSocketId: old } : {};
   }
 
-  detach(socketId: string): { code: string; playerId: string } | null {
-    for (const r of this.rooms.values()) {
-      const p = r.players.find((x) => x.socketId === socketId);
-      if (p) { p.socketId = null; return { code: r.code, playerId: p.id }; }
-    }
-    return null;
+  /** Solta o socket de todas as cadeiras que ele ocupa. */
+  detach(socketId: string): { code: string; playerId: string }[] {
+    const out: { code: string; playerId: string }[] = [];
+    for (const r of this.rooms.values())
+      for (const p of r.players)
+        if (p.socketId === socketId) { p.socketId = null; out.push({ code: r.code, playerId: p.id }); }
+    return out;
   }
 
   touch(code: string): void {
@@ -74,7 +77,8 @@ export class RoomStore {
   sweep(): string[] {
     const gone: string[] = [];
     for (const r of this.rooms.values()) {
-      if (this.now() - r.lastActive >= INACTIVITY_MS) { this.rooms.delete(r.code); gone.push(r.code); }
+      const live = r.players.some((p) => p.socketId !== null);
+      if (!live && this.now() - r.lastActive >= INACTIVITY_MS) { this.rooms.delete(r.code); gone.push(r.code); }
     }
     return gone;
   }

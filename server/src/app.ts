@@ -7,19 +7,30 @@ import { CardUsedVote, DmSkill, Empty, GmJoin, RoomJoin, TurnSubmit, TurnVote } 
 import { RoomError, RoomStore } from './rooms';
 import { TurnError, TurnMachine } from './turn';
 
-export type AppOpts = { now?: () => number; rand?: (min: number, max: number) => number; logger?: boolean; publicUrl?: string };
+export type AppOpts = {
+  now?: () => number; rand?: (min: number, max: number) => number; logger?: boolean;
+  /** URL pública usada no QR. Sem ela, usa o Host da requisição (só para desenvolvimento). */
+  publicUrl?: string;
+  /** Origens permitidas no Socket.IO. Vazio = só mesma origem (proxy do Vite ou mesmo domínio). */
+  corsOrigins?: string[];
+};
 
 type SockData = { code?: string; playerId?: string; gm?: boolean; hits?: number; window?: number };
 const RATE_PER_SEC = 20;
+const ROOMS_PER_IP_PER_MIN = 10;
 
 export async function buildApp(opts: AppOpts = {}) {
   const now = opts.now ?? Date.now;
   const rand = opts.rand ?? ((min: number, max: number) => randomInt(min, max));
   const fastify = Fastify({ logger: opts.logger ?? false });
-  const io = new Server(fastify.server, { cors: { origin: true } });
+  const io = new Server(fastify.server, {
+    maxHttpBufferSize: 8_000,
+    ...(opts.corsOrigins?.length ? { cors: { origin: opts.corsOrigins } } : {}),
+  });
   const rooms = new RoomStore(now);
   const games = new Map<string, TurnMachine>();
   const last = new Map<string, string>();
+  const createdBy = new Map<string, number[]>();
 
   const broadcast = (code: string, force = false) => {
     const g = games.get(code);
@@ -37,22 +48,35 @@ export async function buildApp(opts: AppOpts = {}) {
   };
 
   fastify.get('/health', async () => ({ ok: true }));
-  fastify.post('/rooms', async (req) => {
-    const { code, hostToken } = rooms.create();
+  fastify.post('/rooms', async (req, reply) => {
+    const t = now();
+    const hits = (createdBy.get(req.ip) ?? []).filter((x) => t - x < 60_000);
+    if (hits.length >= ROOMS_PER_IP_PER_MIN) return reply.code(429).send({ error: 'RATE_LIMITED' });
+    createdBy.set(req.ip, [...hits, t]);
+    let created: { code: string; hostToken: string };
+    try { created = rooms.create(); } catch { return reply.code(503).send({ error: 'SERVER_FULL' }); }
+    const { code, hostToken } = created;
     games.set(code, new TurnMachine({
       now, rand,
       onMetrics: (m) => fastify.log.info({ msg: 'turn_metrics', room: code, ...m }),
     }));
     const base = opts.publicUrl ?? `${req.protocol}://${req.headers.host}`;
     const qrDataUrl = await QRCode.toDataURL(`${base}/play?code=${code}`, { margin: 1, width: 512 });
-    return { code, hostToken, qrDataUrl };
+    // Fatia: o token do mestre vai no #fragmento (não chega ao servidor). Qualquer um que escaneie vira mestre.
+    const gmQrDataUrl = await QRCode.toDataURL(`${base}/gm?code=${code}#t=${encodeURIComponent(hostToken)}`, { margin: 1, width: 256 });
+    return { code, hostToken, qrDataUrl, gmQrDataUrl };
   });
 
   const timer = setInterval(() => {
-    for (const [code, g] of games) { g.tick(); broadcast(code); }
+    for (const [code, g] of games) {
+      try { g.tick(); broadcast(code); }
+      catch (e) { fastify.log.error({ room: code, err: (e as Error).message }, 'tick failed'); }
+    }
   }, 250);
   const sweeper = setInterval(() => {
     for (const code of rooms.sweep()) { games.delete(code); last.delete(code); io.in(code).disconnectSockets(true); }
+    const t = now();
+    for (const [ip, hits] of createdBy) if (hits.every((x) => t - x >= 60_000)) createdBy.delete(ip);
   }, 60_000);
 
   io.on('connection', (socket: Socket) => {
@@ -63,25 +87,34 @@ export async function buildApp(opts: AppOpts = {}) {
       socket.on(ev, (raw: unknown, ack?: (r: object) => void) => {
         const t = now();
         if (!data.window || t - data.window >= 1000) { data.window = t; data.hits = 0; }
-        if ((data.hits = (data.hits ?? 0) + 1) > RATE_PER_SEC) return;
         const reply = typeof ack === 'function' ? ack : () => {};
+        if ((data.hits = (data.hits ?? 0) + 1) > RATE_PER_SEC) return reply({ error: 'RATE_LIMITED' });
         try {
-          const res = fn(schema.parse(raw ?? {})) ?? { ok: true };
-          if (data.code) { rooms.touch(data.code); broadcast(data.code); sendHands(data.code); }
-          reply(res);
+          reply(fn(schema.parse(raw ?? {})) ?? { ok: true });
         } catch (e) {
           const error = e instanceof ZodError ? 'INVALID'
             : e instanceof RoomError || e instanceof TurnError ? e.message : 'INTERNAL';
           if (error === 'INTERNAL') fastify.log.error({ ev, err: (e as Error).message });
-          reply({ error });
+          return reply({ error });
+        }
+        if (data.code) {
+          try { rooms.touch(data.code); broadcast(data.code); sendHands(data.code); }
+          catch (e) { fastify.log.error({ ev, err: (e as Error).message }, 'broadcast failed'); }
         }
       });
     };
     const game = () => { const g = data.code && games.get(data.code); if (!g) throw new RoomError('ROOM_NOT_FOUND'); return g; };
     const player = () => { if (!data.playerId) throw new RoomError('NOT_IN_ROOM'); return data.playerId; };
     const gm = () => { if (!data.gm) throw new RoomError('NOT_GM'); return game(); };
+    /** Troca de sala/papel: solta cadeiras antigas e sai das salas antigas. */
+    const reset = () => {
+      for (const d of rooms.detach(socket.id)) { games.get(d.code)?.setConnected(d.playerId, false); broadcast(d.code); }
+      for (const r of socket.rooms) if (r !== socket.id) socket.leave(r);
+      Object.assign(data, { code: undefined, playerId: undefined, gm: false });
+    };
 
     on('room:join', RoomJoin, ({ code, name, token }) => {
+      reset();
       const { playerId, token: t } = rooms.join(code, name, token);
       const { kickedSocketId } = rooms.attach(code, t, socket.id);
       if (kickedSocketId) { io.to(kickedSocketId).emit('kicked'); io.in(kickedSocketId).disconnectSockets(true); }
@@ -94,6 +127,7 @@ export async function buildApp(opts: AppOpts = {}) {
     });
     on('gm:join', GmJoin, ({ code, hostToken }) => {
       if (!rooms.isHost(code, hostToken)) throw new RoomError('NOT_GM');
+      reset();
       Object.assign(data, { code, gm: true });
       socket.join(code);
       broadcast(code, true);
@@ -107,10 +141,10 @@ export async function buildApp(opts: AppOpts = {}) {
     on('dice:roll', Empty, () => { game().roll(player()); });
 
     socket.on('disconnect', () => {
-      const d = rooms.detach(socket.id);
-      if (!d) return;
-      games.get(d.code)?.setConnected(d.playerId, false);
-      broadcast(d.code);
+      for (const d of rooms.detach(socket.id)) {
+        games.get(d.code)?.setConnected(d.playerId, false);
+        broadcast(d.code);
+      }
     });
   });
 

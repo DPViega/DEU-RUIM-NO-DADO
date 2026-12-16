@@ -273,3 +273,20 @@ test('cannot submit twice', () => {
   say(env.m, 'p0');
   expect(() => say(env.m, 'p0')).toThrow('ALREADY_DONE');
 });
+
+test('metrics emitted on next turn', () => {
+  let t = 0; const got: unknown[] = [];
+  const m = new TurnMachine({ now: () => t, rand: (min, max) => (max - min === 20 ? 15 : min), onMetrics: (x) => got.push(x) });
+  ['p0', 'p1', 'p2'].forEach((id) => m.addPlayer(id, id));
+  m.start();
+  t = 5_000; say(m, 'p0', 'x', ['machado-cego']); say(m, 'p1', 'y'); say(m, 'p2', 'z');
+  const w = answerOf(m, 'x');
+  t = 9_000; m.vote('p1', { answerId: w, absurd: false }); m.vote('p2', { answerId: w, absurd: false });
+  m.vote('p0', { answerId: answerOf(m, 'y'), absurd: false });
+  m.cardUsedVote('p1', true); m.cardUsedVote('p2', true);
+  t = 12_000; m.chooseSkill('atletismo');
+  t = 14_000; m.roll('p0');
+  t = 16_000; m.tick();
+  t = 30_000; m.nextTurn();
+  expect(got).toEqual([{ writeMs: 5_000, voteMs: 4_000, deadMs: 7_000, narrateMs: 14_000, cardUsed: true }]);
+});

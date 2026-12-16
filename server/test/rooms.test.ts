@@ -75,3 +75,23 @@ test('inactivity sweep', () => {
   c.add(59 * MIN); expect(s.sweep()).toEqual([]);
   c.add(1 * MIN); expect(s.sweep()).toEqual([r2]);
 });
+
+test('sweep keeps rooms with connected players', () => {
+  const c = clock();
+  const s = new RoomStore(c.now);
+  const { code } = s.create();
+  const { token } = s.join(code, 'Ana');
+  s.attach(code, token, 's1');
+  c.add(2 * 60 * MIN);
+  expect(s.sweep()).toEqual([]);
+  s.detach('s1');
+  expect(s.sweep()).toEqual([code]);
+});
+
+test('detach frees every seat of a socket', () => {
+  const s = new RoomStore(clock().now);
+  const a = s.create().code, b = s.create().code;
+  s.attach(a, s.join(a, 'Ana').token, 'x');
+  s.attach(b, s.join(b, 'Ana').token, 'x');
+  expect(s.detach('x')).toHaveLength(2);
+});

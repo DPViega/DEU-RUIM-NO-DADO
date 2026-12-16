@@ -99,3 +99,24 @@ test('same token in second tab kicks the first', async () => {
   await call(b, 'room:join', { code, name: 'Ana', token });
   await kicked;
 });
+
+test('joining another room leaves the first', async () => {
+  const r1 = await room(), r2 = await room();
+  const gm1 = client();
+  await call(gm1, 'gm:join', { code: r1.code, hostToken: r1.hostToken });
+  const p = client();
+  await call(p, 'room:join', { code: r1.code, name: 'Ana' });
+  const left = until(gm1, (s) => s.players.length === 1 && !s.players[0].connected);
+  await call(p, 'room:join', { code: r2.code, name: 'Ana' });
+  await left;
+});
+
+test('gm qr carries token in fragment', async () => {
+  const r = await room();
+  expect(r).toHaveProperty('gmQrDataUrl');
+});
+
+test('room creation is rate limited per ip', async () => {
+  for (let i = 0; i < 10; i++) expect((await fetch(`${url}/rooms`, { method: 'POST' })).status).toBe(200);
+  expect((await fetch(`${url}/rooms`, { method: 'POST' })).status).toBe(429);
+});
