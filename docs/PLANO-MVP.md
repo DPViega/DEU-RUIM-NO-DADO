@@ -243,6 +243,7 @@ Decisões do Filipe:
 - **Um palco só, o jogo inteiro:** cena 2D em tela cheia, com NPC grande à esquerda, pergaminho de narração, grupo embaixo, turno, timer e corações. Só as camadas do local mudam. A referência é o palco de jogos de cena 2D como o DungeonBox. Não copiar heróis, missões, nomes nem arte de lá.
 - **Luta não muda de tela:** mesma cena, NPC furioso, carta voando e batendo na cena, d20 grande, coração tremendo e som de impacto. O chefão final é o turno em equipe.
 - **Arte final:** PixelLab a partir dos mockups, com limpeza no Piskel/Aseprite.
+- **Pato oficial (16/12/2026):** pato branco, colete laranja, taco no ombro e sino na mão, cara de bravo. Referência em `art/ref/pato-referencia.jpg`. Substitui o pato amarelo de borracha do mockup 05 e do logo (logo a refazer).
 - **Ordem:** primeiro o playtest. Na fase 0b, a prova de arte é só na Ponte. Depois vêm Taverna, Caverna e Salão. O PixelLab pago só entra depois do portão.
 
 Consequências técnicas (registradas para a fase 0b, sem código antes do portão):

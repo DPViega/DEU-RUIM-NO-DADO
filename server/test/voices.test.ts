@@ -113,3 +113,22 @@ test('pruneAudio removes only stale files', async () => {
   expect(pruneAudio(dir, 7 * 24 * 3600_000)).toBe(1);
   expect(existsSync(join(dir, 'new.mp3'))).toBe(true);
 });
+
+test('elevenlabs: per-voice model, settings and previous_text override the default', async () => {
+  const { f, calls } = fakeFetch(() => new Response(new Uint8Array(1000), { status: 200 }));
+  const dir = mkdtempSync(join(tmpdir(), 'tts-'));
+  const cast = {
+    narrador: { voiceId: 'clone', model: 'eleven_multilingual_v2', settings: { stability: 0.7, similarity_boost: 0.95 }, previousText: 'Bem-vindos à mesa.' },
+    pato: { voiceId: 'duck' },
+  };
+  await new ElevenLabsVoice({ apiKey: 'k', model: 'eleven_flash_v2_5', cast, cacheDir: dir, fetch: f })
+    .speak([{ speaker: 'narrador', text: 'Vamos ver.' }, { speaker: 'pato', text: 'Quá.' }], new AbortController().signal);
+  const a = JSON.parse(String(calls[0].init.body));
+  expect(a.model_id).toBe('eleven_multilingual_v2');
+  expect(a.voice_settings).toEqual({ stability: 0.7, similarity_boost: 0.95 });
+  expect(a.previous_text).toBe('Bem-vindos à mesa.');
+  const b = JSON.parse(String(calls[1].init.body));
+  expect(b.model_id).toBe('eleven_flash_v2_5');
+  expect(b.voice_settings).toBeUndefined();
+  expect(b.language_code).toBe('pt');
+});

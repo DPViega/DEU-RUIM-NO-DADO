@@ -225,7 +225,7 @@ export class TurnMachine {
       turn: this.turn,
       prompt: this.turn ? SITUATIONS[(this.turn - 1) % SITUATIONS.length] : '',
       deadline: this.deadline,
-      players: [...this.players.values()].map(({ id, name, connected, score }) => ({ id, name, connected, score })),
+      players: [...this.players.values()].map(({ id, name, connected, score }) => ({ id, name, connected, score, hero: this.heroOf(id) })),
       answers: listed
         ? this.answers.map((a) => ({
             id: a.id, text: a.text, cardIds: a.cardIds,

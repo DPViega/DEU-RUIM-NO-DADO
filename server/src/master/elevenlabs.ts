@@ -12,7 +12,8 @@ function writeAtomic(file: string, data: Buffer) {
 /** Marca uso recente: a limpeza apaga só o que ficou sem uso. */
 function touch(file: string) { try { const t = new Date(); utimesSync(file, t, t); } catch { /* corrida com a limpeza */ } }
 
-export type Cast = Record<string, { voiceId: string; style?: string }>;
+/** model/settings/previousText: ajuste por voz (voz clonada pede modelo mais fiel e contexto para não errar o começo). */
+export type Cast = Record<string, { voiceId: string; style?: string; model?: string; settings?: Record<string, number | boolean>; previousText?: string }>;
 type Opts = { apiKey: string; model: string; cast: Cast; cacheDir: string; fetch?: typeof fetch };
 
 /**
@@ -28,10 +29,13 @@ export class ElevenLabsVoice implements Voice {
     const hashes: string[] = [];
     let chars = 0;
     for (const l of lines) {
-      const voiceId = this.o.cast[l.speaker]?.voiceId;
+      const v = this.o.cast[l.speaker];
+      const voiceId = v?.voiceId;
+      const model = v?.model ?? this.o.model;
       const text = l.text.trim();
       if (!voiceId || !text) continue;
-      const h = audioHash(this.o.model, voiceId, text);
+      // Ajuste por voz entra na chave do cache: mudar a configuração gera áudio novo.
+      const h = audioHash(model, voiceId, v?.model ? JSON.stringify([text, v.settings ?? null, v.previousText ?? null]) : text);
       const file = join(this.o.cacheDir, `${h}.mp3`);
       if (!existsSync(file)) {
         const res = await (this.o.fetch ?? fetch)(
@@ -40,7 +44,9 @@ export class ElevenLabsVoice implements Voice {
             method: 'POST',
             signal,
             headers: { 'content-type': 'application/json', 'xi-api-key': this.o.apiKey, accept: 'audio/mpeg' },
-            body: JSON.stringify({ text, model_id: this.o.model, language_code: 'pt' }),
+            body: JSON.stringify(v?.model
+              ? { text, model_id: model, voice_settings: v.settings, previous_text: v.previousText }
+              : { text, model_id: model, language_code: 'pt' }),
           },
         );
         if (!res.ok) throw new Error(`HTTP ${res.status}`);

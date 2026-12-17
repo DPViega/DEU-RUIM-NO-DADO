@@ -13,7 +13,7 @@ export type PublicRoomState = {
   /** Situação que o grupo precisa resolver neste turno. */
   prompt: string;
   deadline: number | null;
-  players: { id: string; name: string; connected: boolean; score: number }[];
+  players: { id: string; name: string; connected: boolean; score: number; hero: string }[];
   answers: PublicAnswer[];
   winnerId: string | null;
   tiedIds: string[];

@@ -1,8 +1,11 @@
 {
   "_doc": "Elenco de vozes do ElevenLabs. Cada personagem aponta para um voice ID. Vazio = personagem sem voz (só texto). Voice ID não é segredo; a chave fica no .env.",
   "narrador": {
-    "voiceId": "JBFqnCBsd6RMkjVDRZzb",
-    "style": "narrador de RPG brasileiro, dramático"
+    "voiceId": "zKyph6dwHnBZBxApDDWY",
+    "style": "o Mestre (voz clonada do amigo, com autorização)",
+    "model": "eleven_multilingual_v2",
+    "settings": { "stability": 0.7, "similarity_boost": 0.95, "style": 0, "use_speaker_boost": true },
+    "previousText": "Bem-vindos à mesa, aventureiros."
   },
   "pato": {
     "voiceId": "N2lVS1w4EtoT3dr4eOWO",

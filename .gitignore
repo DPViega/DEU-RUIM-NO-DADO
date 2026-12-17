@@ -15,3 +15,8 @@ docs/playtest.log
 # cache de áudio gerado (vozes)
 server/cache/
 !.env.example
+
+# arte bruta do PixelLab (versões descartadas)
+art/raw/
+# prints de terceiros usados só como inspiração (não versionar)
+art/ref/inspiracao/

@@ -21,3 +21,35 @@ body { margin: 0; background: var(--color-navy); color: var(--color-cream); font
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* Palco: 400×224 cobrindo a tela toda, pixels nítidos. */
+.stage { aspect-ratio: 400 / 224; width: max(100vw, calc(100vh * 400 / 224)); }
+.pixel { image-rendering: pixelated; }
+@keyframes shake { 0%,100% { transform: translateX(0) } 25% { transform: translateX(-1.5%) } 75% { transform: translateX(1.5%) } }
+.shake { animation: shake .3s ease-in-out 2; }
+
+/* Peças de UI do jogo: borda em degrau de pixel (sem cantos arredondados). */
+.px-panel { background: #0E2A57ee; color: var(--color-cream);
+  box-shadow: 0 -4px 0 0 var(--color-wood), 0 4px 0 0 var(--color-wood), -4px 0 0 0 var(--color-wood), 4px 0 0 0 var(--color-wood), inset 0 0 0 3px #1FB5C155; }
+.scroll-px { background: var(--color-cream); color: var(--color-navy);
+  box-shadow: 0 -4px 0 0 var(--color-wood), 0 4px 0 0 var(--color-wood), -4px 0 0 0 var(--color-wood), 4px 0 0 0 var(--color-wood), inset 0 -6px 0 0 #e8d3a8; }
+/* Balão do NPC: creme, borda de madeira, rabinho apontando para o Pato (esquerda). */
+.bubble { position: relative; background: var(--color-cream); color: var(--color-navy);
+  box-shadow: 0 -4px 0 0 var(--color-wood), 0 4px 0 0 var(--color-wood), -4px 0 0 0 var(--color-wood), 4px 0 0 0 var(--color-wood); }
+.bubble::before { content: ""; position: absolute; left: -22px; bottom: 14px; width: 22px; height: 18px; background: var(--color-wood);
+  clip-path: polygon(100% 0, 0 100%, 100% 100%); }
+.bubble::after { content: ""; position: absolute; left: -14px; bottom: 18px; width: 16px; height: 12px; background: var(--color-cream);
+  clip-path: polygon(100% 0, 0 100%, 100% 100%); }
+.nameplate { display: inline-block; background: var(--color-teal); color: var(--color-navy); font-weight: 800; padding: .15em .7em;
+  box-shadow: 0 3px 0 0 #0b5d63, 0 -3px 0 0 var(--color-wood), 3px 0 0 0 var(--color-wood), -3px 0 0 0 var(--color-wood); }
+.btn-px { background: var(--color-orange); color: var(--color-navy); padding: .3em 1em;
+  box-shadow: 0 5px 0 0 #9b5512, 0 -4px 0 0 var(--color-wood), 4px 0 0 0 var(--color-wood), -4px 0 0 0 var(--color-wood); }
+.btn-px:active { transform: translateY(3px); box-shadow: 0 2px 0 0 #9b5512; }
+/* Lanterna do timer: corpo de vidro iluminado com tampa de madeira. */
+.lantern { position: relative; display: flex; align-items: baseline; gap: .1em; padding: .5em .7em .4em; background: radial-gradient(circle at 50% 60%, #ffd27a33, #0E2A57 70%);
+  box-shadow: 0 -6px 0 0 var(--color-wood), 0 4px 0 0 var(--color-wood), -4px 0 0 0 var(--color-wood), 4px 0 0 0 var(--color-wood), 0 0 24px 4px #F28C2855; }
+.lantern::before { content: ""; position: absolute; top: -14px; left: 35%; width: 30%; height: 8px; background: var(--color-wood); }
+
+/* Mestre sobe de baixo da tela. */
+@keyframes master-in { from { transform: translate(-50%, 60%); } to { transform: translate(-50%, 0); } }
+.master-in { animation: master-in .35s cubic-bezier(.2,.9,.3,1.2) both; }
