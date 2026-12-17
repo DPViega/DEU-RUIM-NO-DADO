@@ -58,13 +58,13 @@ img.ref{width:100%;border-radius:2mm;border:1px solid var(--line);display:block}
 <div class="img" role="img" aria-label="Logo: goblin segurando um d20 com o número 1, Pato amaldiçoado e ponte quebrando"></div>
 <div class="t">
 <div class="k"><span>00</span>Onde estamos de verdade</div>
-<h1>O motor roda.<br><em>A cara está no papel.</em></h1>
-<p class="lead"><b>Um turno inteiro funciona de ponta a ponta</b> e a TV já cabe em 720p, 1080p e 4K. O visual final existe só em mockup. Ainda faltam no código: tela de início de verdade, heróis, missões, corações, som e fim de partida. O próximo passo é o playtest com gente real.</p>
+<h1>O motor roda.<br><em>A ponte ganhou cara.</em></h1>
+<p class="lead"><b>Um turno inteiro funciona de ponta a ponta</b>, com mestre IA, voz e a TV em tela cheia com a arte da ponte. O Mestre tem cara (8 expressões) e voz clonada. Ainda faltam no código: tela de início de verdade, escolha de herói, missões, corações, som e fim de partida. O próximo passo é o playtest com gente real.</p>
 </div>
 <div class="meta">
-<div><div class="k">Atualizado</div>16/12/2026</div>
-<div><div class="k">Código</div>19 commits (branch <code>mestre-ia</code> ainda local)</div>
-<div><div class="k">Testes</div>63 unitários + e2e em 3 tamanhos de TV</div>
+<div><div class="k">Atualizado</div>17/12/2026</div>
+<div><div class="k">Código</div>branch <code>feat/palco-mestre</code> (commit 5a0202f, sem push)</div>
+<div><div class="k">Testes</div>111 unitários + e2e em 3 tamanhos de TV</div>
 <div><div class="k">Fase</div>Fatia pronta · playtest pendente</div>
 </div>
 </div>
@@ -73,8 +73,8 @@ img.ref{width:100%;border-radius:2mm;border:1px solid var(--line);display:block}
 <div class="pg">
 <div class="hd"><b>DEU RUIM <i>NO DADO!</i></b><span>Resumo</span></div>
 <div class="k"><span>01</span>A verdade primeiro</div>
-<h2>Esqueleto pronto.<br><em>Falta o teste com gente.</em></h2>
-<p class="lead">As telas do jogo ainda são rascunho de propósito: o plano manda provar a diversão antes da arte. A fatia vertical está pronta, os mockups da direção visual existem e a estrutura de missões foi decidida. O que trava a fase 1 é <b>o playtest com 3 turnos e gente real</b>.</p>
+<h2>Palco pronto.<br><em>Falta o teste com gente.</em></h2>
+<p class="lead">A TV virou palco: cena da ponte em tela cheia, Pato e heróis em pé na ponte e o Mestre entrando nos momentos de decisão. O que trava a fase 1 continua sendo <b>o playtest com 3 turnos e gente real</b>, agora com IA e voz ligadas.</p>
 <div class="grid g3">
 <div class="c t"><div class="k">Pronto</div><div class="big t">8</div>áreas: regras do dado, salas, turno completo, tempo real e segurança, QR do mestre protegido, TV em 3 tamanhos, testes, bots.</div>
 <div class="c o"><div class="k">Rascunho ou só no papel</div><div class="big">7</div>áreas: cena da ponte, tela de início, lobby, situações e narração, painel do mestre, visual (mockups), missão A (só no papel).</div>
@@ -82,6 +82,11 @@ img.ref{width:100%;border-radius:2mm;border:1px solid var(--line);display:block}
 </div>
 <h3>O que mudou desde a última versão</h3>
 <ul>
+<li><b>Palco em tela cheia:</b> arte da ponte (PixelLab), Pato oficial (branco, colete laranja) com 3 humores, 4 heróis em pé na ponte, placa com nome e pontos sob cada herói.</li>
+<li><b>Interface própria em pixel:</b> balão do Pato, timer-lanterna, ideias como cartazes espalhados (autor só depois da votação), pergaminho com retrato de quem fala. Prints de outro jogo usados só como inspiração, fora do git.</li>
+<li><b>Mestre com cara:</b> 8 expressões retocadas à mão; entra grande no centro na decisão, no dado, nos últimos 10 s e na narração, mexendo a boca com a voz.</li>
+<li><b>Voz do Mestre clonada</b> (com autorização do dono da voz): <code>eleven_multilingual_v2</code> com frase de contexto para não errar o começo; ~0,78 s por fala.</li>
+<li><b>Playtest com IA e voz (bots):</b> Gemini 1,98 s, espera do sistema 2,16 s (portão &lt; 10 s).</li>
 <li><b>QR do mestre protegido:</b> só aparece enquanto alguém segura o botão na TV.</li>
 <li><b>Placar sempre visível</b> e nada cortado na TV em 1280×720, 1920×1080 e 3840×2160, conferido no teste automático.</li>
 <li><b>TV escala com a tela:</b> ponte, pato, cartas e texto crescem no 4K em vez de ficarem minúsculos.</li>
@@ -114,12 +119,12 @@ img.ref{width:100%;border-radius:2mm;border:1px solid var(--line);display:block}
 <tr><td>Turno completo</td><td><span class="tag ok st">pronto</span></td><td>Escrever 60 s → votar 45 s → desempate → revelar (mestre IA trava a perícia) → rolar → resultado → narração automática. Sem mestre humano.</td></tr>
 <tr><td>Tempo real e segurança</td><td><span class="tag ok st">pronto</span></td><td>Socket.IO, limite de eventos, limite de salas por IP, CORS fechado, Zod.</td></tr>
 <tr><td>Mestre IA</td><td><span class="tag ok st">pronto</span></td><td>Gemini 3.5 Flash-Lite escolhe a perícia e escreve 6 narrações (~2 s). Bot de regras é a reserva. Prazo, disjuntor e teto de custo por sala.</td></tr>
-<tr><td>Voz</td><td><span class="tag ok st">pronto</span></td><td>ElevenLabs Flash (~0,7 s por fala), uma voz por personagem, cache em disco. Falhou: só texto no pergaminho.</td></tr>
+<tr><td>Voz</td><td><span class="tag ok st">pronto</span></td><td>ElevenLabs: Mestre com voz clonada no multilingual_v2 (~0,78 s); demais no Flash (~0,6 s). Modelo e ajuste por voz em <code>cast.json</code>, cache em disco. Falhou: só texto no pergaminho.</td></tr>
 <tr><td>Mestre humano</td><td><span class="tag ok st">debug</span></td><td>Só com <code>/host?debug=1</code>. A TV tem o botão Começar.</td></tr>
 <tr><td>TV em vários tamanhos</td><td><span class="tag ok st">pronto</span></td><td>720p, 1080p e 4K no teste automático.</td></tr>
 <tr><td>Testes e bots</td><td><span class="tag ok st">pronto</span></td><td>110 testes Vitest, e2e sem mestre com TV e 4 celulares (Chrome e Safari), bots.</td></tr>
-<tr><td>Visual final</td><td><span class="tag pv st">mockup</span></td><td>8 pranchas de referência em <code>docs/ref/mockups/</code>. Nada no código ainda.</td></tr>
-<tr><td>Cena da ponte</td><td><span class="tag pv st">rascunho</span></td><td>Retângulos + emoji. Camadas funcionam; falta arte.</td></tr>
+<tr><td>Visual final</td><td><span class="tag ok st">missão A</span></td><td>Palco da ponte, Pato, 4 heróis, Mestre e kit de interface em pixel no código. Faltam corações, d20 rolando, carta voando e logo novo.</td></tr>
+<tr><td>Cena da ponte</td><td><span class="tag ok st">pronto</span></td><td>Arte em tela cheia; camadas (ponte rachada/quebrada, chuva, humor do Pato) por cima. Pescador e barraca gerados, ainda fora da cena.</td></tr>
 <tr><td>Tela de início e lobby</td><td><span class="tag pv st">rascunho</span></td><td>Título, 2 botões, código, QR e nomes. Sem logo, herói nem missão.</td></tr>
 <tr><td>Situações e narração</td><td><span class="tag ok st">pronto</span></td><td>Narração da IA no pergaminho da TV; frases do bot de regras quando a IA falha.</td></tr>
 <tr><td>Missões</td><td><span class="tag pv st">aprovada</span></td><td>Missão A aprovada no papel; implementar depois do portão.</td></tr>
@@ -179,7 +184,7 @@ img.ref{width:100%;border-radius:2mm;border:1px solid var(--line);display:block}
 <h2>Mestre IA e <em>defeitos</em></h2>
 <div class="grid" style="grid-template-columns:46mm 46mm 1fr;align-items:start">
 <div><div class="shot"><img src="ref/telas/cel-roll.png" alt="Celular do autor mostrando Role e a perícia travada"></div><p class="cap">Celular: "Role &lt;perícia&gt;".</p></div>
-<div><div class="shot"><img src="ref/telas/tv-narrate.png" alt="TV com resultado e narração no pergaminho"></div><p class="cap">TV: narração no pergaminho.</p></div>
+<div><div class="shot"><img src="ref/telas/tv-narrate.png" alt="TV com resultado e narração no pergaminho"></div><p class="cap">TV: Mestre narrando, resultado no pergaminho.</p></div>
 <div>
 <h3 style="margin-top:0">Defeitos e situação</h3>
 <table>
@@ -190,13 +195,27 @@ img.ref{width:100%;border-radius:2mm;border:1px solid var(--line);display:block}
 <tr><td>Etapa com nome técnico no mestre</td><td><span class="tag ok">saiu</span></td></tr>
 <tr><td>Cartas quebram em 2 linhas no celular</td><td><span class="tag sp">aberto</span></td></tr>
 <tr><td>Resultado sem dado rolando nem som</td><td><span class="tag pv">fase 0b</span></td></tr>
-<tr><td>Cena placeholder</td><td><span class="tag pv">fase 0b</span></td></tr>
+<tr><td>Cena placeholder</td><td><span class="tag ok">arte da ponte</span></td></tr>
+<tr><td>Bramble parece anão, não troll</td><td><span class="tag sp">aberto</span></td></tr>
 <tr><td>Partida sem fim</td><td><span class="tag pv">fase 1</span></td></tr>
 </table>
 </div>
 </div>
 <div class="quote">Os abertos são de interface, não do motor. Ficam para depois do playtest, para o feedback ser sobre diversão.</div>
 <div class="ft"><span>Deu ruim no dado · estado</span><span>07</span></div>
+</div>
+
+<!-- MESTRE -->
+<div class="pg">
+<div class="hd"><b>DEU RUIM <i>NO DADO!</i></b><span>O Mestre</span></div>
+<div class="k"><span>06b</span>Cara e voz</div>
+<h2>O <em>Mestre</em></h2>
+<p class="lead">Entra grande no centro da TV só em momentos de decisão: quando pensa na jogada, quando o dado sai, nos últimos 10 segundos e quando narra. A cara muda com o resultado e a boca mexe enquanto a voz toca.</p>
+<div class="shot"><img src="ref/telas/mestre-faces.png" alt="As 8 expressões do Mestre"></div>
+<p class="cap">Neutro, fala A, fala B, sono, surpreso (20), rindo (sucesso), bravo (falha), malícia (desastre).</p>
+<div class="shot" style="margin-top:3mm"><img src="ref/telas/tv-result.png" alt="TV com o Mestre no centro anunciando o resultado"></div>
+<p class="cap">"Vamos ver o que saiu!" no resultado do dado.</p>
+<div class="ft"><span>Deu ruim no dado · estado</span><span>07b</span></div>
 </div>
 
 <!-- 08 TAMANHOS -->
@@ -290,7 +309,7 @@ img.ref{width:100%;border-radius:2mm;border:1px solid var(--line);display:block}
 <tr><th>Etapa</th><th>Entregas</th></tr>
 <tr><td>Portão (agora)</td><td>Playtest com 3+ pessoas por 3 turnos, seguindo <code>docs/PLAYTEST.md</code>. Passa se: sem travar, clique → TV &lt; 300 ms, tempo morto mediano &lt; 10 s, carta usada em 2 de 3 turnos, grupo pede outro turno, TV ok num navegador de TV de verdade.</td></tr>
 <tr><td>Fase 1 · primeiro</td><td>Mestre IA antes da arte: turno sem mestre humano, Gemini narra, ElevenLabs fala, bot de regras é o fallback. <b>Feito no código</b> (falta merge). Antes: 83 s de tempo morto com mestre humano. Portão novo: espera do sistema &lt; 10 s (7 s já são fixos). Próximo: playtest com IA e voz.</td></tr>
-<tr><td>Fase 0b · arte</td><td>Palco em tela cheia (a TV deixa a faixa de cena de 44vh). Ponte final em camadas, Pato calmo/curioso/furioso, Pescador e barraca de peixe, 4 heróis. Kit de interface: pergaminho, corações, impacto, d20 rolando, carta voando. Logo na tela de início e sons básicos.</td></tr>
+<tr><td>Fase 0b · arte</td><td><b>Feito:</b> palco em tela cheia, ponte, Pato calmo/curioso/furioso, 4 heróis, Mestre com 8 expressões e voz clonada, balão, lanterna, cartazes, pergaminho. <b>Falta:</b> corações, impacto, d20 rolando, carta voando, logo novo com o Pato oficial, sons básicos; taverna, caverna e salão esperam crédito do PixelLab.</td></tr>
 <tr><td>Fase 1 · jogo completo</td><td>1 missão completa com desvios, corações, curta/longa, tela de início e lobby com herói e missão, 20 cartas + 6 complicações, turno final, placar e vencedor, troca de TV, turno em equipe, botão "Começar" na TV (tela cheia + Wake Lock + áudio).</td></tr>
 <tr><td>Fase 2</td><td>Pôster final, objetivos secretos, mais missões nos mesmos locais.</td></tr>
 <tr><td>Fase 3</td><td>IA mestre local narrando, sem decidir regra.</td></tr>
