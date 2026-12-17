@@ -17,6 +17,8 @@ export const TurnVote = z.object({ answerId: z.string().max(16), absurd: z.boole
 export const CardUsedVote = z.object({ used: z.boolean() });
 export const DmSkill = z.object({ skill: z.enum(SKILLS) });
 export const Empty = z.object({}).strict();
+/** Leu o balão N: toque atrasado de um balão anterior é ignorado. */
+export const TurnRead = z.object({ page: z.number().int().min(0).max(20) }).strict();
 
 export type RoomJoin = z.infer<typeof RoomJoin>;
 export type TurnSubmit = z.infer<typeof TurnSubmit>;

@@ -25,12 +25,12 @@ export const OUTCOME_TEXT: Record<string, string> = {
 
 /** Narração pronta até a IA mestre (fase 3). {ideia} = texto vencedor. */
 export const NARRATION: Record<string, string> = {
-  critical: 'Ninguém acreditou, mas funcionou de um jeito lindo: "{ideia}". Até o Pato aplaudiu.',
-  full: 'Plano perfeito: "{ideia}". A ponte inteira ficou em silêncio de respeito.',
+  critical: 'Ninguém acreditou, mas funcionou de um jeito lindo: "{ideia}". Até o inimigo aplaudiu.',
+  full: 'Plano perfeito: "{ideia}". Todo mundo ficou em silêncio de respeito.',
   success: 'Deu certo, meio torto, mas deu: "{ideia}".',
-  cost: 'Funcionou... mais ou menos. "{ideia}" — e o Pato ficou bem irritado com isso.',
+  cost: 'Funcionou... mais ou menos. "{ideia}" — e alguém ficou bem irritado com isso.',
   fail: 'Tentaram "{ideia}". Não rolou. A história segue, com vergonha.',
-  disaster: 'DEU RUIM! "{ideia}" virou tragédia. A ponte cedeu e o Pato não perdoa.',
+  disaster: 'DEU RUIM! "{ideia}" virou tragédia. Tudo desabou e ninguém perdoa.',
 };
 export const narrate = (outcome: string | null, ideia = '') => (NARRATION[outcome ?? ''] ?? 'A cena segue…').replace('{ideia}', ideia);
 

@@ -38,7 +38,7 @@ test('turn runs with no GM', () => {
   expect(g.m.publicState().skill).toBe('persuasao');
   g.m.roll('p0');
   g.adv(TIMES.result);
-  g.adv(60_000);
+  while (g.m.publicState().phase === 'narrate') g.adv(60_000);
   expect(g.m.publicState().phase).toBe('write');
 });
 
@@ -115,7 +115,7 @@ test('voice never arriving counts the voice timeout and turn still advances', ()
   g.adv(TIMES.revealNoCard);
   g.m.roll('p0');
   g.adv(TIMES.result);
-  g.adv(60_000);
+  while (g.m.publicState().phase === 'narrate') g.adv(60_000);
   expect(g.m.publicState().phase).toBe('write');
   expect(g.metrics[0].systemWaitMs).toBe(5_000 + 2_000 + 4_000); // voz nunca veio: conta até o prazo dela
 });

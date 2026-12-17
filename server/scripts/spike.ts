@@ -10,11 +10,11 @@ const env = process.env;
 const models = process.argv.slice(2);
 const input: MasterInput = {
   v: 1, lang: 'pt-BR', rating: 'livre',
-  turn: { n: 1, total: 8, sceneId: 'ponte', prompt: 'O Pato cobra pedágio na ponte velha.', suggestedSkills: ['persuasao', 'intimidacao', 'atletismo'] },
-  scene: { catalog: { bridge: ['inteira', 'rachada', 'quebrada'], weather: ['limpo', 'chuva'] }, current: { bridge: 'inteira', weather: 'limpo' }, npc: { id: 'pato', name: 'Pato', mood: 'pato_calmo' } },
+  turn: { n: 1, total: 8, sceneId: 'ponte', prompt: 'O Pato cobra pedágio na ponte velha.', goal: 'passar', beat: 1, maxBeats: 3, suggestedSkills: ['persuasao', 'intimidacao', 'atletismo'] },
+  scene: { catalog: { bridge: ['inteira', 'rachada', 'quebrada'], weather: ['limpo', 'chuva'] }, current: { bridge: 'inteira', weather: 'limpo' }, npc: { id: 'pato', name: 'Pato', mood: 'pato_calmo' }, fight: null },
   party: { hearts: 5, heroes: ['Grik', 'Bloop', 'Bramble'] },
   winner: { hero: 'Grik', text: 'ofereço meu sanduíche de mortadela em troca da passagem', card: null, absurd: false },
-  recent: [],
+  recent: [], nextScene: null,
 };
 const med = (a: number[]) => [...a].sort((x, y) => x - y)[Math.floor(a.length / 2)];
 for (const model of models) {

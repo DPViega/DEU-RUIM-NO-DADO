@@ -201,7 +201,8 @@ test('narrate advances on its own, no gm', () => {
   expect(env.m.publicState().narration).toBeTruthy();
   env.adv(TIMES.result);
   expect(env.m.publicState().phase).toBe('narrate');
-  env.adv(60_000);
+  expect(env.m.publicState().lines.length).toBe(1); // um balão por vez
+  while (env.m.publicState().phase === 'narrate') env.adv(60_000);
   expect(env.m.publicState().phase).toBe('write');
   expect(env.m.publicState().turn).toBe(2);
 });

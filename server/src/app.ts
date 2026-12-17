@@ -6,7 +6,7 @@ import Fastify from 'fastify';
 import { Server, type Socket } from 'socket.io';
 import QRCode from 'qrcode';
 import { ZodError, type ZodType } from 'zod';
-import { CardUsedVote, Empty, GmJoin, RoomJoin, TurnSubmit, TurnVote, type Master, type Voice } from '@drnd/shared';
+import { CardUsedVote, Empty, GmJoin, RoomJoin, TurnRead, TurnSubmit, TurnVote, type Master, type Voice } from '@drnd/shared';
 import { createRouter, type MasterRouter } from './master/router';
 import { isAudioHash, pruneAudio } from './master/voice-cache';
 import { RoomError, RoomStore } from './rooms';
@@ -101,7 +101,7 @@ export async function buildApp(opts: AppOpts = {}) {
       requestPlan: (key, input) => { void router.plan(key, input, TIMES.reveal + TIMES.roll, (k, out) => { g.acceptPlan(k, out); broadcast(code); }); },
       requestVoice: opts.voice
         ? (key, narration, npcLine) => {
-            void router.speak(key, [{ speaker: 'narrador', text: narration }, { speaker: 'pato', text: npcLine }],
+            void router.speak(key, [{ speaker: 'narrador', text: narration }, { speaker: g.publicState().npc.id, text: npcLine }],
               (k, clip) => { g.acceptVoice(k, clip); broadcast(code); });
           }
         : undefined,
@@ -189,6 +189,7 @@ export async function buildApp(opts: AppOpts = {}) {
     on('turn:cardUsed', CardUsedVote, ({ used }) => { game().cardUsedVote(player(), used); });
     on('dm:next', Empty, () => { gm().skip(); });
     on('dice:roll', Empty, () => { game().roll(player()); });
+    on('turn:read', TurnRead, (b) => { game().read(player(), b.page); });
 
     socket.on('disconnect', () => {
       for (const d of rooms.detach(socket.id)) {

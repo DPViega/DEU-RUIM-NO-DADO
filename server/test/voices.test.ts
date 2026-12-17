@@ -15,11 +15,11 @@ const fakeFetch = (respond: (c: Call) => Response) => {
 };
 const input: MasterInput = {
   v: 1, lang: 'pt-BR', rating: 'livre',
-  turn: { n: 1, total: 8, sceneId: 'ponte', prompt: 'O Pato cobra pedágio.', suggestedSkills: ['persuasao'] },
-  scene: { catalog: { bridge: ['inteira'] }, current: { bridge: 'inteira' }, npc: { id: 'pato', name: 'Pato', mood: 'pato_calmo' } },
+  turn: { n: 1, total: 8, sceneId: 'ponte', prompt: 'O Pato cobra pedágio.', goal: 'passar', beat: 1, maxBeats: 3, suggestedSkills: ['persuasao'] },
+  scene: { catalog: { bridge: ['inteira'] }, current: { bridge: 'inteira' }, npc: { id: 'pato', name: 'Pato', mood: 'pato_calmo' }, fight: null },
   party: { hearts: 5, heroes: ['Grik', 'Bloop'] },
   winner: { hero: 'Grik', text: 'olho sedutor', card: null, absurd: false },
-  recent: [],
+  recent: [], nextScene: null,
 };
 const gemOk = (text: string) => new Response(JSON.stringify({
   candidates: [{ content: { parts: [{ text }] } }], usageMetadata: { promptTokenCount: 100, candidatesTokenCount: 50 },

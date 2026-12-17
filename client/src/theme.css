@@ -53,3 +53,6 @@ body { margin: 0; background: var(--color-navy); color: var(--color-cream); font
 /* Mestre sobe de baixo da tela. */
 @keyframes master-in { from { transform: translate(-50%, 60%); } to { transform: translate(-50%, 0); } }
 .master-in { animation: master-in .35s cubic-bezier(.2,.9,.3,1.2) both; }
+@keyframes npc-idle { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-1.5%) } }
+.npc-idle { animation: npc-idle 2.4s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .npc-idle { animation: none; } }

@@ -20,3 +20,4 @@ server/cache/
 art/raw/
 # prints de terceiros usados só como inspiração (não versionar)
 art/ref/inspiracao/
+client/public/voz/

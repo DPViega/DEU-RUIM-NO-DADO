@@ -1,6 +1,7 @@
 import {
-  applyOutcome, CARDS, MasterOutputSchema, HEROES, SITUATIONS, SITUATION_SKILLS, computeDC, resolveRoll, SCENE_BRIDGE, SCENE_BRIDGE_CATALOG,
-  type Card, type Layers, type MasterInput, type MasterOutput, type Outcome, type Phase, type PublicRoomState,
+  applyOutcome, CARDS, MasterOutputSchema, HEROES, computeDC, resolveRoll, SCENE_BRIDGE, SCENE_BRIDGE_CATALOG,
+  MISSION_A, SUCCESS, MAX_BEATS, MAX_FIGHT_BEATS, losesHeart, nextQueue, stepById,
+  type Card, type Flag, type Mission, type MissionStep, type Layers, type MasterInput, type MasterOutput, type Outcome, type Phase, type PublicRoomState,
   type Skill, type TurnSubmit, type TurnVote, type VoiceClip,
 } from '@drnd/shared';
 import { RuleMaster, ruleBand } from './master/rule-master';
@@ -11,7 +12,7 @@ const rules = new RuleMaster();
 export const TIMES = {
   write: 60_000, vote: 45_000, tiebreak: 3_000, reveal: 15_000, revealNoCard: 5_000, roll: 20_000, result: 2_000,
   /** Narração: no mínimo isto, mais o tempo de leitura ou do áudio, mais a folga. */
-  narrateMin: 6_000, narrateTail: 3_000, readPerChar: 60, voiceTimeout: 6_000,
+  fightWait: 8_000, pageMin: 9_000, pageMax: 30_000, narrateMin: 6_000, narrateTail: 3_000, readPerChar: 60, voiceTimeout: 6_000,
 } as const;
 export const HAND_SIZE = 4;
 
@@ -62,6 +63,33 @@ export class TurnMachine {
   private voiceAsked = false;
   private voiceMs = 0;
   private recent: string[] = [];
+  // ---- missão ----
+  private mission: Mission = MISSION_A;
+  private queue: string[] = MISSION_A.steps.map((s) => s.id);
+  private idx = 0;
+  private hearts = MISSION_A.hearts;
+  private flags = new Set<Flag>();
+  private rolls: number[] | null = null;
+  private ending: PublicRoomState['ending'] = null;
+  // ---- cena: dura várias jogadas até ser resolvida ----
+  private beat = 1;
+  private scenePrompt = '';
+  private sceneLog: string[] = [];
+  private fight: { foe: string; hp: number; max: number } | null = null;
+  private fightBeats = 0;
+  private resolved = false;
+  /** Cena fechou a favor do grupo (briga vencida ou sucesso). Decide desvio, marcas e final. */
+  private sceneWon = false;
+  private nextPrompt: string | null = null;
+  /** Rodada de briga: cada jogador rola o próprio d20 contra o d20 do inimigo. */
+  private fightRolls = new Map<string, number>();
+  private foeRoll: number | null = null;
+  private fightHits = 0;
+  /** Narração em balões: cada um passa quando todos leem ou no tempo de leitura. */
+  private lines: PublicRoomState['lines'] = [];
+  private page = 0;
+  /** Cena resolvida: a IA liga esta cena à próxima. */
+  private transition: string | null = null;
 
   constructor(public opts: TurnOpts) {}
 
@@ -74,16 +102,69 @@ export class TurnMachine {
     if (!p) return;
     p.connected = connected;
     this.checkEarlyEnd();
+    // Saiu alguém: quem ficou pode já ter lido o balão ou rolado na briga.
+    if (this.phase === 'narrate' && this.allDone()) this.nextPage();
+    if (this.phase === 'roll' && this.fight) this.maybeResolveFight();
+  }
+
+  private allDone(): boolean {
+    const connected = [...this.players.values()].filter((p) => p.connected);
+    return connected.length > 0 && connected.every((p) => this.done.has(p.id));
   }
 
   handOf(id: string): Card[] { return this.must(id).hand; }
 
-  start(): void { this.need('lobby'); this.resetTurn(); }
+  /** Começa a missão (do lobby ou de novo depois do final, com os mesmos jogadores). */
+  start(): void {
+    if (this.phase !== 'lobby' && this.phase !== 'end') throw new TurnError('WRONG_PHASE');
+    this.queue = this.mission.steps.map((s) => s.id);
+    this.idx = 0; this.turn = 0; this.hearts = this.mission.hearts; this.flags.clear(); this.ending = null;
+    this.layers = { ...SCENE_BRIDGE.layers }; this.recent = [];
+    this.openScene();
+    this.resetTurn();
+  }
 
   /** Host/debug: pula o resto da narração. O turno também avança sozinho. */
   skip(): void {
     this.need('narrate');
-    this.resetTurn();
+    this.advance();
+  }
+
+  private step(): MissionStep { return stepById(this.mission, this.queue[Math.min(this.idx, this.queue.length - 1)])!; }
+
+  /** Abre a cena do passo atual: pergunta de abertura, diálogo limpo, sem briga. */
+  private openScene(transition: string | null = null): void {
+    this.beat = 1; this.fight = null; this.fightBeats = 0; this.sceneLog = [];
+    this.resolved = false; this.sceneWon = false; this.nextPrompt = null; this.transition = null;
+    this.scenePrompt = transition ?? this.step().prompt;
+  }
+
+  /**
+   * Fim da narração. Cena não resolvida: continua no mesmo lugar, com a pergunta que nasceu da resposta do NPC.
+   * Resolvida: atualiza a fila (desvios), abre a próxima cena ou fecha a missão.
+   */
+  private advance(): void {
+    const step = this.step();
+    if (this.hearts > 0 && !this.resolved) {
+      this.beat += 1;
+      this.scenePrompt = this.nextPrompt
+        ?? (this.fight ? `Briga com ${this.fight.foe}! Qual é o próximo golpe do grupo?` : `${step.npc.name} espera a resposta. E agora, o que vocês fazem?`);
+      this.nextPrompt = null;
+      return this.resetTurn();
+    }
+    // Marcas e desvios valem pelo desfecho da cena, não por jogada.
+    const won = this.sceneWon;
+    if (step.flag) this.flags.add(step.flag);
+    if (!won && step.onFail?.flag) this.flags.add(step.onFail.flag);
+    this.queue = nextQueue(this.mission, this.queue, this.idx, won ? 'success' : 'fail');
+    this.idx += 1;
+    // A transição da IA só vale se a fila não mudou (desvio troca a próxima cena).
+    const sameNext = this.queue[this.idx] === this.plannedNext;
+    if (this.hearts > 0 && this.idx < this.queue.length) { this.openScene(sameNext ? this.transition : null); return this.resetTurn(); }
+    if (this.marks.narrate !== undefined) this.emitMetrics();
+    const kind = this.hearts <= 0 ? 'dead' : step.final && won ? 'good' : 'bad';
+    this.ending = { kind, text: this.mission.ending[kind] };
+    this.enter('end', null);
   }
   nextTurn(): void { this.skip(); }
 
@@ -105,6 +186,7 @@ export class TurnMachine {
       this.plan = { ...out, outcomes: { ...this.plan.outcomes, ...out.outcomes } };
     } else return;
     this.planSource = 'external';
+    if (this.fight && this.phase === 'roll') this.maybeResolveFight();
   }
 
   acceptVoice(turnKey: number, clip: VoiceClip | null): void {
@@ -113,7 +195,8 @@ export class TurnMachine {
     if (!clip) return;
     this.audioHash = clip.hash;
     this.voiceMs = clip.ms;
-    if (this.phase === 'narrate') this.deadline = Math.max(this.deadline ?? 0, this.opts.now() + clip.ms + TIMES.narrateTail);
+    // A voz lê só o 1º balão (o do Mestre).
+    if (this.phase === 'narrate' && this.page === 0) this.deadline = Math.max(this.deadline ?? 0, this.opts.now() + clip.ms + TIMES.narrateTail);
   }
 
   private resetTurn(): void {
@@ -123,7 +206,8 @@ export class TurnMachine {
     this.answers = []; this.winnerId = null; this.tiedIds = []; this.cardUsed.clear();
     this.skill = null; this.dc = null; this.rollValue = null; this.outcome = null; this.marks = {};
     this.plan = null; this.planSource = 'rules'; this.skillReason = null; this.narration = null; this.npcLine = null;
-    this.audioHash = null; this.rolled = false; this.textAt = null; this.voiceAt = null; this.voiceAsked = false; this.voiceMs = 0;
+    this.fightRolls.clear(); this.foeRoll = null; this.fightHits = 0; this.lines = []; this.page = 0;
+    this.audioHash = null; this.rolls = null; this.rolled = false; this.textAt = null; this.voiceAt = null; this.voiceAsked = false; this.voiceMs = 0;
     this.enter('write', TIMES.write);
   }
 
@@ -168,39 +252,167 @@ export class TurnMachine {
     this.skill = skill;
     this.skillReason = this.plan!.reason;
     const matches = this.winnerCards().some((c) => c.skills.includes(skill));
-    this.dc = computeDC(SCENE_BRIDGE.baseDC, this.isAbsurd(w), matches && this.cardWasUsed());
+    const st = this.step();
+    const mod = Object.entries(st.dcIf ?? {}).reduce((n, [f, d]) => n + (this.flags.has(f as Flag) ? d : 0), 0);
+    this.dc = computeDC(st.dc + mod + (this.plan!.dcMod ?? 0), this.isAbsurd(w), matches && this.cardWasUsed());
     this.enter('roll', TIMES.roll);
   }
 
   roll(id: string): void {
     this.need('roll');
+    if (this.fight) {
+      this.must(id);
+      if (this.fightRolls.has(id)) throw new TurnError('ALREADY_DONE');
+      this.fightRolls.set(id, this.opts.rand(1, 21));
+      this.done.add(id);
+      this.maybeResolveFight();
+      return;
+    }
     if (this.winner()?.authorId !== id) throw new TurnError('NOT_YOUR_ROLL');
     this.doRoll();
   }
 
+  /**
+   * Todos rolaram: resolve se a narração da IA já chegou (ou não há IA).
+   * Senão espera até TIMES.fightWait pela IA; o tick resolve no prazo com o mestre de regras.
+   */
+  private maybeResolveFight(): void {
+    const connected = [...this.players.values()].filter((p) => p.connected).map((p) => p.id);
+    if (!connected.every((x) => this.fightRolls.has(x))) return;
+    if (this.planSource === 'external' || !this.opts.requestPlan) return this.resolveFight();
+    this.deadline = Math.min(this.deadline ?? Infinity, this.opts.now() + TIMES.fightWait);
+  }
+
+  /** Briga: sem votação. Todo mundo escreveu o golpe; abre a rolagem de todos e pede a narração da rodada. */
+  private enterFightRoll(): void {
+    const input = this.input();
+    this.plan = rules.planSync(input, []);
+    this.skill = this.plan.skill as Skill;
+    this.dc = null;
+    this.enter('roll', TIMES.roll);
+    this.opts.requestPlan?.(this.turn, input);
+  }
+
+  /**
+   * Cada jogador acerta se o d20 dele passar o d20 do inimigo (20 natural = 2 de dano).
+   * Ninguém acertou: o inimigo bate e o grupo perde um coração. Quem não rolou a tempo, o servidor rola.
+   */
+  private resolveFight(): void {
+    for (const p of this.players.values()) if (p.connected && !this.fightRolls.has(p.id)) this.fightRolls.set(p.id, this.opts.rand(1, 21));
+    const foe = this.opts.rand(1, 21);
+    this.foeRoll = foe;
+    const rolls = [...this.fightRolls.values()];
+    this.fightHits = 0;
+    for (const [id, r] of this.fightRolls) {
+      const hit = r === 20 ? 2 : r > foe ? 1 : 0;
+      this.fightHits += hit;
+      const p = this.players.get(id);
+      if (p) p.score += hit; // quem acerta pontua
+    }
+    this.rollValue = Math.max(...rolls, 0);
+    const left = (this.fight?.hp ?? 0) - this.fightHits;
+    const outcome: Outcome = left <= 0 ? 'critical' : this.fightHits >= 2 ? 'full' : this.fightHits === 1 ? 'success'
+      : foe === 20 || (rolls.length > 0 && rolls.every((r) => r === 1)) ? 'disaster' : 'fail';
+    this.finishRoll(outcome);
+  }
+
   private doRoll(): void {
-    this.rolled = true;
+    const st = this.step();
     this.rollValue = this.opts.rand(1, 21);
-    const outcome = resolveRoll(this.rollValue, this.dc!);
+    if (st.advantageIf && this.flags.has(st.advantageIf)) {
+      const second = this.opts.rand(1, 21);
+      this.rolls = [this.rollValue, second];
+      this.rollValue = Math.max(this.rollValue, second);
+    }
+    this.finishRoll(resolveRoll(this.rollValue, this.dc!));
+  }
+
+  /** Resultado decidido: corações, narração da faixa, julgamento da cena e voz. */
+  private finishRoll(outcome: Outcome): void {
+    this.rolled = true;
+    const st = this.step();
     this.outcome = outcome;
+    if (losesHeart(outcome)) this.hearts = Math.max(0, this.hearts - 1);
     const cards = this.winnerCards();
     const card = cards.find((c) => this.skill && c.skills.includes(this.skill)) ?? cards[0] ?? null;
     const band = this.plan!.outcomes[outcome] ?? ruleBand(this.input(), outcome);
+    this.judge(outcome, band);
     this.layers = mergeLayers(this.layers, applyOutcome(this.layers, card, outcome), card, band.layers ?? {});
     this.narration = band.narration;
     this.npcLine = band.npcLine || null;
+    const npcName = st.npc.name;
+    const said = (band.dialogue?.length ? band.dialogue : [
+      { who: 'mestre' as const, text: band.narration },
+      ...(band.npcLine ? [{ who: 'npc' as const, text: band.npcLine }] : []),
+    ]);
+    // O NPC sempre responde: sem fala da IA, entra a fala pronta do mestre de regras.
+    const lines = said.some((l) => l.who === 'npc') ? [...said] : [...said, { who: 'npc' as const, text: ruleBand(this.input(), outcome).npcLine }];
+    // O Mestre sempre abre: é o balão que a voz lê.
+    if (lines[0]?.who !== 'mestre') lines.unshift({ who: 'mestre' as const, text: band.narration });
+    this.lines = lines.filter((l) => l.text).map((l) => ({ who: l.who, name: l.who === 'npc' ? npcName : 'Mestre', text: l.text }));
+    if (!this.npcLine) this.npcLine = this.lines.find((l) => l.who === 'npc')?.text ?? null;
     this.recent = [...this.recent, band.narration.slice(0, 120)].slice(-3);
+    this.sceneLog = [...this.sceneLog, `Mestre: ${band.narration}`.slice(0, 200), ...(band.npcLine ? [`${st.npc.name}: ${band.npcLine}`.slice(0, 200)] : [])].slice(-6);
     this.enter('result', TIMES.result);
     this.textAt = this.opts.now();
     if (this.opts.requestVoice) {
       this.voiceAsked = true;
-      this.opts.requestVoice(this.turn, band.narration, band.npcLine);
+      this.opts.requestVoice(this.turn, this.lines[0]?.text ?? band.narration, '');
     }
   }
 
+  /**
+   * O dado manda; a IA só conduz. Crítico/total resolvem sempre; sucesso e custo resolvem se a IA não pedir mais;
+   * falha nunca resolve e, com agressão, abre a briga. Na briga, cada acerto tira vida do inimigo.
+   * Passou do limite de jogadas: a história segue de qualquer jeito.
+   */
+  private judge(outcome: Outcome, band: { resolved?: boolean; next?: string; fight?: boolean }): void {
+    const ok = SUCCESS.includes(outcome);
+    if (this.fight) {
+      this.fightBeats += 1;
+      this.fight = { ...this.fight, hp: Math.max(0, this.fight.hp - this.fightHits) };
+      this.resolved = this.fight.hp === 0 || this.fightBeats >= MAX_FIGHT_BEATS;
+      this.sceneWon = this.fight.hp === 0; // limite com o inimigo de pé: a história segue, mas perdendo
+    } else {
+      this.resolved = outcome === 'critical' || outcome === 'full' ? true : ok ? band.resolved ?? true : false;
+      this.sceneWon = this.resolved && ok;
+      if (!ok && band.fight) {
+        const st = this.step();
+        const foe = st.foe ?? { name: st.npc.name, hp: 3 };
+        this.fight = { foe: foe.name, hp: foe.hp, max: foe.hp };
+        this.fightBeats = 0;
+      } else if (!this.resolved && this.beat >= MAX_BEATS) this.resolved = true;
+    }
+    this.nextPrompt = this.resolved ? null : band.next?.trim() || null;
+    this.transition = this.resolved && this.sceneWon ? band.next?.trim() || null : null;
+  }
+
+  private pageMs(i: number): number {
+    const chars = this.lines[i]?.text.length ?? 0;
+    const voice = i === 0 ? this.voiceMs : 0;
+    return Math.min(TIMES.pageMax, Math.max(TIMES.pageMin, chars * TIMES.readPerChar, voice) + TIMES.narrateTail);
+  }
+
   private enterNarrate(): void {
-    const chars = (this.narration ?? '').length + (this.npcLine ?? '').length;
-    this.enter('narrate', Math.max(TIMES.narrateMin, chars * TIMES.readPerChar, this.voiceMs) + TIMES.narrateTail);
+    if (!this.lines.length && this.narration) this.lines = [{ who: 'mestre', name: 'Mestre', text: this.narration }];
+    this.page = 0;
+    this.enter('narrate', this.pageMs(0));
+  }
+
+  /** Jogador leu o balão. Todo mundo leu: próximo balão. */
+  read(id: string, page: number): void {
+    this.must(id);
+    this.need('narrate');
+    if (page !== this.page) return; // toque atrasado ou repetido de outro balão
+    this.done.add(id);
+    if (this.allDone()) this.nextPage();
+  }
+
+  private nextPage(): void {
+    this.page += 1;
+    if (this.page >= this.lines.length) return this.advance();
+    this.done.clear();
+    this.deadline = this.opts.now() + this.pageMs(this.page);
   }
 
   tick(): void {
@@ -210,9 +422,9 @@ export class TurnMachine {
       case 'vote': return this.closeVote();
       case 'tiebreak': return this.enterReveal();
       case 'reveal': return this.lockSkill();
-      case 'roll': return this.doRoll(); // autor sumiu: servidor rola por ele
+      case 'roll': return this.fight ? this.resolveFight() : this.doRoll(); // sumiu: servidor rola por ele
       case 'result': return this.enterNarrate();
-      case 'narrate': return this.resetTurn();
+      case 'narrate': return this.nextPage();
     }
   }
 
@@ -223,7 +435,7 @@ export class TurnMachine {
       code,
       phase: this.phase,
       turn: this.turn,
-      prompt: this.turn ? SITUATIONS[(this.turn - 1) % SITUATIONS.length] : '',
+      prompt: this.turn ? this.scenePrompt : '',
       deadline: this.deadline,
       players: [...this.players.values()].map(({ id, name, connected, score }) => ({ id, name, connected, score, hero: this.heroOf(id) })),
       answers: listed
@@ -244,6 +456,25 @@ export class TurnMachine {
       narration: this.rolled && this.phase !== 'roll' ? this.narration : null,
       npcLine: this.rolled && this.phase !== 'roll' ? this.npcLine : null,
       audioHash: this.audioHash,
+      location: this.step().location,
+      npc: this.step().npc,
+      hearts: this.hearts,
+      mission: { title: this.mission.title, step: Math.min(this.idx + 1, this.queue.length), total: this.queue.length, final: !!this.step().final },
+      detour: !this.mission.steps.some((s) => s.id === this.step().id),
+      rolls: this.rolled && this.phase !== 'roll' ? this.rolls : null,
+      ending: this.ending,
+      beat: this.beat,
+      fight: this.fight,
+      fightRolls: this.fight && (this.phase === 'roll' || this.foeRoll !== null)
+        ? [...this.players.values()].filter((p) => p.connected || this.fightRolls.has(p.id)).map((p) => {
+            const roll = this.fightRolls.get(p.id) ?? null;
+            const shown = this.foeRoll !== null;
+            return { id: p.id, roll: shown || this.phase === 'roll' ? roll : null, hit: shown && roll !== null ? (roll === 20 ? 2 : roll > this.foeRoll! ? 1 : 0) : 0 };
+          })
+        : null,
+      foeRoll: this.foeRoll,
+      lines: this.phase === 'narrate' ? this.lines.slice(0, this.page + 1) : [],
+      page: this.page,
     };
   }
 
@@ -259,10 +490,16 @@ export class TurnMachine {
     }
     for (const a of this.answers) a.id = newToken().slice(0, 8);
     if (this.answers.length === 0) {
-      this.narration = 'Ninguém disse nada. O Pato boceja e a cena segue.';
+      this.narration = `Ninguém disse nada. ${this.step().npc.name} boceja e a cena segue.`;
       this.rolled = true;
+      if (this.fight) this.fightBeats += 1;
+      this.resolved = this.fight ? this.fightBeats >= MAX_FIGHT_BEATS : this.beat >= MAX_BEATS;
+      this.sceneWon = false;
+      this.nextPrompt = null;
+      this.sceneLog = [...this.sceneLog, 'Mestre: o grupo ficou em silêncio.'].slice(-6);
       return this.enter('result', TIMES.result);
     }
+    if (this.fight) return this.enterFightRoll();
     if (this.answers.length === 1) { this.winnerId = this.answers[0].id; return this.enterReveal(); }
     this.enter('vote', TIMES.vote);
   }
@@ -288,17 +525,38 @@ export class TurnMachine {
 
   /** Entrada do mestre: só heróis, nunca o nome real do jogador. */
   private input(): MasterInput {
-    const w = this.winner()!;
-    const idx = (this.turn - 1) % SITUATIONS.length;
-    const card = this.winnerCards()[0];
-    return {
-      v: 1, lang: 'pt-BR', rating: 'livre',
-      turn: { n: this.turn, total: SITUATIONS.length, sceneId: SCENE_BRIDGE.id, prompt: SITUATIONS[idx], suggestedSkills: SITUATION_SKILLS[idx] },
-      scene: { catalog: SCENE_BRIDGE_CATALOG, current: { ...this.layers }, npc: { id: 'pato', name: 'Pato', mood: this.layers.npc } },
-      party: { hearts: 5, heroes: [...this.players.keys()].map((id) => this.heroOf(id)).slice(0, 8) },
-      winner: { hero: this.heroOf(w.authorId), text: w.text.slice(0, 200), card: card ? { id: card.id, name: card.title, type: card.type } : null, absurd: this.isAbsurd(w) },
-      recent: this.recent,
+    const w = this.winner() ?? {
+      id: '', authorId: '', cardIds: [], votes: [],
+      text: this.answers.map((a) => `${this.heroOf(a.authorId)}: ${a.text}`).join(' | ').slice(0, 500),
     };
+    const st = this.step();
+    const card = this.winnerCards()[0];
+    const ponte = st.location === 'ponte';
+    return {
+      v: 1, lang: 'pt-BR', rating: '16', // grupo pediu palavrão liberado; vira opção no lobby depois
+      turn: {
+        n: this.idx + 1, total: this.queue.length, sceneId: st.location, prompt: this.scenePrompt.slice(0, 300), goal: st.goal.slice(0, 200),
+        beat: this.fight ? this.fightBeats + 1 : this.beat, maxBeats: this.fight ? MAX_FIGHT_BEATS : MAX_BEATS, suggestedSkills: st.skills.slice(0, 3),
+      },
+      scene: {
+        catalog: ponte ? SCENE_BRIDGE_CATALOG : {}, current: ponte ? { ...this.layers } : {},
+        npc: { id: st.npc.id, name: st.npc.name, mood: ponte && st.npc.id === 'pato' ? this.layers.npc : 'neutro' },
+        fight: this.fight,
+      },
+      party: { hearts: this.hearts, heroes: [...this.players.keys()].map((id) => this.heroOf(id)).slice(0, 8) },
+      winner: { hero: w.authorId ? this.heroOf(w.authorId) : 'Grupo', text: w.text.slice(0, 500), card: card ? { id: card.id, name: card.title, type: card.type } : null, absurd: this.isAbsurd(w) },
+      recent: this.sceneLog,
+      nextScene: this.nextSceneInfo(),
+    };
+  }
+
+  /** Próxima cena se esta resolver com vitória (sem desvio). Guarda o id para validar a transição. */
+  private plannedNext: string | undefined;
+  private nextSceneInfo(): MasterInput['nextScene'] {
+    const id = this.queue[this.idx + 1];
+    this.plannedNext = id;
+    const n = id ? stepById(this.mission, id) : undefined;
+    return n ? { prompt: n.prompt.slice(0, 300), goal: n.goal.slice(0, 200), npc: n.npc.name, location: n.location } : null;
   }
 
   /** Herói por ordem de entrada. Até existir escolha de herói (fase 1). */
@@ -313,7 +571,7 @@ export class TurnMachine {
   private checkEarlyEnd(): void {
     const connected = [...this.players.values()].filter((p) => p.connected).map((p) => p.id);
     if (this.phase === 'write' && connected.every((id) => this.done.has(id))) this.closeWrite();
-    else if (this.phase === 'vote' && connected.every((id) => this.done.has(id))) this.closeVote();
+    else if (this.phase === 'vote' && connected.every((id) => this.done.has(id) || !this.answers.some((x) => x.authorId !== id))) this.closeVote(); // quem só tem a própria ideia para votar não trava a votação
     else if (this.phase === 'reveal' && this.winnerCards().length > 0) {
       const author = this.winner()?.authorId;
       if (connected.filter((id) => id !== author).every((id) => this.cardUsed.has(id))) this.lockSkill();

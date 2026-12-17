@@ -58,14 +58,14 @@ img.ref{width:100%;border-radius:2mm;border:1px solid var(--line);display:block}
 <div class="img" role="img" aria-label="Logo: goblin segurando um d20 com o número 1, Pato amaldiçoado e ponte quebrando"></div>
 <div class="t">
 <div class="k"><span>00</span>Onde estamos de verdade</div>
-<h1>O motor roda.<br><em>A ponte ganhou cara.</em></h1>
-<p class="lead"><b>Um turno inteiro funciona de ponta a ponta</b>, com mestre IA, voz e a TV em tela cheia com a arte da ponte. O Mestre tem cara (8 expressões) e voz clonada. Ainda faltam no código: tela de início de verdade, escolha de herói, missões, corações, som e fim de partida. O próximo passo é o playtest com gente real.</p>
+<h1>A missão A fecha.<br><em>O NPC conversa.</em></h1>
+<p class="lead"><b>A missão "O Pato Cobrou Pedágio" roda inteira</b>: 4 locais, corações, desvios, briga e final. A IA (Gemini) faz o NPC conversar no personagem, em vários balões que todos leem no celular. Quem decide é sempre o d20. Falta: tela de briga em turnos, dado gigante animado, tela de início e lobby de verdade, mais missões.</p>
 </div>
 <div class="meta">
-<div><div class="k">Atualizado</div>17/12/2026</div>
-<div><div class="k">Código</div>branch <code>feat/palco-mestre</code> (commit 5a0202f, sem push)</div>
-<div><div class="k">Testes</div>111 unitários + e2e em 3 tamanhos de TV</div>
-<div><div class="k">Fase</div>Fatia pronta · playtest pendente</div>
+<div><div class="k">Atualizado</div>17/12/2026 (noite)</div>
+<div><div class="k">Código</div><code>main</code> no GitHub</div>
+<div><div class="k">Testes</div>127 unitários + e2e em 3 tamanhos de TV</div>
+<div><div class="k">Fase</div>Missão A jogável · playtest com gente pendente</div>
 </div>
 </div>
 
@@ -80,7 +80,20 @@ img.ref{width:100%;border-radius:2mm;border:1px solid var(--line);display:block}
 <div class="c o"><div class="k">Rascunho ou só no papel</div><div class="big">7</div>áreas: cena da ponte, tela de início, lobby, situações e narração, painel do mestre, visual (mockups), missão A (só no papel).</div>
 <div class="c r"><div class="k">Não existe no código</div><div class="big r">7</div>áreas: corações, heróis, 16 cartas, complicações, fim de partida, som e animação, troca de TV.</div>
 </div>
-<h3>O que mudou desde a última versão</h3>
+<h3>O que mudou em 17/12 (diálogo com IA)</h3>
+<ul>
+<li><b>Missão A inteira no código:</b> ponte, taverna, caverna e salão do Pato Rei, com 5 corações, desvios (Pescador, louça da Dona Marmita), final bom e final "deu ruim".</li>
+<li><b>Cena dura até ser resolvida:</b> o NPC tem vontade e memória. Desculpa sozinha não convence; argumento fraco sobe a CD (de −2 a +4). Até 3 jogadas por cena.</li>
+<li><b>Conversa em balões:</b> mestre narra e NPC fala, até 4 balões. Cada balão passa quando todos tocam "Próximo" no celular ou no tempo de leitura. O NPC nunca fica mudo.</li>
+<li><b>Transição com motivo:</b> quando a cena resolve, a IA liga à próxima a partir do que aconteceu (ex.: o Pato fica puto, bate o pé e a ponte range).</li>
+<li><b>O dado manda:</b> 20 resolve sempre; falha nunca resolve; falha agressiva abre briga.</li>
+<li><b>Briga provisória:</b> sem votação. Cada um escreve o golpe e rola o d20 contra o d20 do inimigo. Até 5 rodadas. Tela em turnos estilo RPG espera o PixelLab.</li>
+<li><b>Palavrão liberado</b> (classificação 16): o NPC xinga de volta. Preconceito contra grupos continua proibido.</li>
+<li><b>Mestre só narra:</b> não comenta mais o dado; aparece no aviso de tempo. O dado gigante animado vai ocupar esse momento.</li>
+<li><b>Bots com Gemini:</b> 5 personalidades que respondem ao que o NPC falou. Gemini com nova tentativa automática quando o Google devolve 503.</li>
+<li><b>Arte dos 3 locais novos</b> (ElevenLabs): fundo da taverna, caverna e salão, Dona Marmita, Eco e Pato Rei. Telas do celular redesenhadas (mão de cartas, papel, votação em pergaminho).</li>
+</ul>
+<h3>Antes disso</h3>
 <ul>
 <li><b>Palco em tela cheia:</b> arte da ponte (PixelLab), Pato oficial (branco, colete laranja) com 3 humores, 4 heróis em pé na ponte, placa com nome e pontos sob cada herói.</li>
 <li><b>Interface própria em pixel:</b> balão do Pato, timer-lanterna, ideias como cartazes espalhados (autor só depois da votação), pergaminho com retrato de quem fala. Prints de outro jogo usados só como inspiração, fora do git.</li>
@@ -127,10 +140,12 @@ img.ref{width:100%;border-radius:2mm;border:1px solid var(--line);display:block}
 <tr><td>Cena da ponte</td><td><span class="tag ok st">pronto</span></td><td>Arte em tela cheia; camadas (ponte rachada/quebrada, chuva, humor do Pato) por cima. Pescador e barraca gerados, ainda fora da cena.</td></tr>
 <tr><td>Tela de início e lobby</td><td><span class="tag pv st">rascunho</span></td><td>Título, 2 botões, código, QR e nomes. Sem logo, herói nem missão.</td></tr>
 <tr><td>Situações e narração</td><td><span class="tag ok st">pronto</span></td><td>Narração da IA no pergaminho da TV; frases do bot de regras quando a IA falha.</td></tr>
-<tr><td>Missões</td><td><span class="tag pv st">aprovada</span></td><td>Missão A aprovada no papel; implementar depois do portão.</td></tr>
-<tr><td>Corações</td><td><span class="tag sp st">falta</span></td><td>5 corações e regra de perda decididos; nada no código.</td></tr>
+<tr><td>Missões</td><td><span class="tag ok st">missão A</span></td><td>Missão A jogável: 8 cenas, 4 locais, desvios e final. Toda missão terá caminho de conversa ou briga com o chefe e capangas; algumas com briga obrigatória.</td></tr>
+<tr><td>Diálogo com IA</td><td><span class="tag ok st">pronto</span></td><td>NPC no personagem, balões paginados, CD ajustada pelo argumento, transição de cena pela IA, fala de reserva quando a IA falha.</td></tr>
+<tr><td>Briga</td><td><span class="tag pv st">provisória</span></td><td>Cada jogador rola d20 contra o inimigo. Tela em turnos estilo RPG espera o PixelLab.</td></tr>
+<tr><td>Corações</td><td><span class="tag ok st">pronto</span></td><td>5 corações do grupo na TV e fim antecipado se zerar.</td></tr>
 <tr><td>Cartas · complicações · heróis</td><td><span class="tag sp st">4/20 · 0/6 · 0/4</span></td><td>Heróis canônicos: Grik, Bramble, Sir Pipsqueak, Bloop.</td></tr>
-<tr><td>Fim de partida, som, animação</td><td><span class="tag sp st">falta</span></td><td>Sem chefe final, vencedor, áudio nem carta voando.</td></tr>
+<tr><td>Fim de partida, som, animação</td><td><span class="tag pv st">parcial</span></td><td>Tela de fim com placar e "Jogar de novo"; trilhas geradas. Falta dado gigante, carta voando e impacto.</td></tr>
 <tr><td>Troca de TV · publicação</td><td><span class="tag sp st">falta</span></td><td>Regras aprovadas; sem servidor na staycloud nem checklist de 40 itens.</td></tr>
 </table>
 <div class="ft"><span>Deu ruim no dado · estado</span><span>03</span></div>
@@ -300,17 +315,41 @@ img.ref{width:100%;border-radius:2mm;border:1px solid var(--line);display:block}
 <div class="ft"><span>Deu ruim no dado · estado</span><span>11</span></div>
 </div>
 
-<!-- 12 FALTA -->
+<!-- 12 APIS -->
+<div class="pg">
+<div class="hd"><b>DEU RUIM <i>NO DADO!</i></b><span>APIs</span></div>
+<div class="k"><span>11</span>O que usamos e o que falta pagar</div>
+<h2>APIs para o jogo <em>ficar melhor</em></h2>
+<p class="lead">Regra do projeto: nada pago sem você aprovar. Grátis ou self-hosted primeiro. Chaves só no <code>.env</code>, nunca no git.</p>
+<table>
+<tr><th>Serviço</th><th>Situação</th><th>Para quê</th><th>O que muda se pagar</th></tr>
+<tr><td>Gemini (Google)</td><td><span class="tag ok st">em uso · grátis</span></td><td>Mestre IA e NPCs; bots de teste.</td><td>A cota grátis devolve 503 nos horários cheios; o jogo cai no mestre de regras. Plano pago tira a fila.</td></tr>
+<tr><td>ElevenLabs</td><td><span class="tag ok st">em uso · créditos</span></td><td>Voz do Mestre e dos NPCs, trilhas, arte dos locais.</td><td>Vozes dos NPCs ligadas o tempo todo (hoje <code>VOICE=none</code>).</td></tr>
+<tr><td>PixelLab</td><td><span class="tag sp st">falta pagar</span></td><td>Sprites animados: tela de briga em turnos, dado gigante, heróis e NPCs em camadas.</td><td>Destrava a briga estilo RPG e o dado rolando na tela.</td></tr>
+<tr><td>OpenAI (API)</td><td><span class="tag pv st">a decidir</span></td><td>Reserva ou troca do Gemini para o mestre e os NPCs.</td><td>Sem fila de cota grátis; custo por jogada. Entra como 2º mestre com troca automática.</td></tr>
+<tr><td>OpenCode / gateway de modelos</td><td><span class="tag pv st">a decidir</span></td><td>Um ponto só para vários modelos (Gemini, OpenAI e outros).</td><td>Troca de modelo sem mexer no código; um cartão só. Conferir preço e limites antes.</td></tr>
+<tr><td>Staycloud (servidor)</td><td><span class="tag sp st">falta</span></td><td>Publicar o jogo com HTTPS para jogar fora de casa.</td><td>Wake Lock e tela cheia funcionando; amigos entram de qualquer rede.</td></tr>
+</table>
+<h3>Ordem sugerida</h3>
+<ul>
+<li><b>1. PixelLab:</b> é o que mais falta na cara do jogo (briga e dado).</li>
+<li><b>2. Um mestre reserva pago</b> (OpenAI direto ou gateway): acaba com as quedas do Gemini grátis no meio da partida.</li>
+<li><b>3. Staycloud:</b> quando o playtest em casa passar.</li>
+</ul>
+<div class="ft"><span>Deu ruim no dado · estado</span><span>12</span></div>
+</div>
+
+<!-- 13 FALTA -->
 <div class="pg">
 <div class="hd"><b>DEU RUIM <i>NO DADO!</i></b><span>O que falta</span></div>
-<div class="k"><span>11</span>Do esqueleto ao jogo</div>
+<div class="k"><span>12</span>Do esqueleto ao jogo</div>
 <h2>O que falta para <em>virar jogo</em></h2>
 <table>
 <tr><th>Etapa</th><th>Entregas</th></tr>
 <tr><td>Portão (agora)</td><td>Playtest com 3+ pessoas por 3 turnos, seguindo <code>docs/PLAYTEST.md</code>. Passa se: sem travar, clique → TV &lt; 300 ms, tempo morto mediano &lt; 10 s, carta usada em 2 de 3 turnos, grupo pede outro turno, TV ok num navegador de TV de verdade.</td></tr>
 <tr><td>Fase 1 · primeiro</td><td>Mestre IA antes da arte: turno sem mestre humano, Gemini narra, ElevenLabs fala, bot de regras é o fallback. <b>Feito no código</b> (falta merge). Antes: 83 s de tempo morto com mestre humano. Portão novo: espera do sistema &lt; 10 s (7 s já são fixos). Próximo: playtest com IA e voz.</td></tr>
 <tr><td>Fase 0b · arte</td><td><b>Feito:</b> palco em tela cheia, ponte, Pato calmo/curioso/furioso, 4 heróis, Mestre com 8 expressões e voz clonada, balão, lanterna, cartazes, pergaminho. <b>Falta:</b> corações, impacto, d20 rolando, carta voando, logo novo com o Pato oficial, sons básicos; taverna, caverna e salão esperam crédito do PixelLab.</td></tr>
-<tr><td>Fase 1 · jogo completo</td><td>1 missão completa com desvios, corações, curta/longa, tela de início e lobby com herói e missão, 20 cartas + 6 complicações, turno final, placar e vencedor, troca de TV, turno em equipe, botão "Começar" na TV (tela cheia + Wake Lock + áudio).</td></tr>
+<tr><td>Fase 1 · jogo completo</td><td><b>Feito:</b> missão A com desvios, corações, diálogo com IA e fim. <b>Falta:</b> curta/longa, tela de início e lobby com herói e missão, 20 cartas + 6 complicações, turno final, placar e vencedor, troca de TV, turno em equipe, botão "Começar" na TV (tela cheia + Wake Lock + áudio).</td></tr>
 <tr><td>Fase 2</td><td>Pôster final, objetivos secretos, mais missões nos mesmos locais.</td></tr>
 <tr><td>Fase 3</td><td>IA mestre local narrando, sem decidir regra.</td></tr>
 <tr><td>Produção</td><td>Servidor na staycloud com HTTPS, checklist de 40 itens, licenças de fonte e som.</td></tr>
@@ -322,7 +361,7 @@ img.ref{width:100%;border-radius:2mm;border:1px solid var(--line);display:block}
 <li>Tempo morto medido hoje inclui a espera do mestre e da rolagem: é pessimista.</li>
 <li>Wake Lock só liga em HTTPS: no playtest em rede local, desligar o descanso de tela da TV/PC.</li>
 </ul>
-<div class="ft"><span>Deu ruim no dado · estado</span><span>12</span></div>
+<div class="ft"><span>Deu ruim no dado · estado</span><span>13</span></div>
 </div>
 
 </body>

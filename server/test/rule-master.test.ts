@@ -4,11 +4,11 @@ import { pickSkill, RuleMaster } from '../src/master/rule-master';
 
 const input = (text: string): MasterInput => ({
   v: 1, lang: 'pt-BR', rating: 'livre',
-  turn: { n: 2, total: 8, sceneId: 'ponte', prompt: 'O Pato cobra pedágio.', suggestedSkills: ['persuasao', 'enganacao'] },
-  scene: { catalog: { bridge: ['inteira'] }, current: { bridge: 'inteira' }, npc: { id: 'pato', name: 'Pato', mood: 'pato_calmo' } },
+  turn: { n: 2, total: 8, sceneId: 'ponte', prompt: 'O Pato cobra pedágio.', goal: 'passar', beat: 1, maxBeats: 3, suggestedSkills: ['persuasao', 'enganacao'] },
+  scene: { catalog: { bridge: ['inteira'] }, current: { bridge: 'inteira' }, npc: { id: 'pato', name: 'Pato', mood: 'pato_calmo' }, fight: null },
   party: { hearts: 5, heroes: ['Grik', 'Bloop'] },
   winner: { hero: 'Grik', text, card: null, absurd: false },
-  recent: [],
+  recent: [], nextScene: null,
 });
 
 describe('pickSkill', () => {

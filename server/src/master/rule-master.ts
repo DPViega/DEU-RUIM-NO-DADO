@@ -19,13 +19,26 @@ export function pickSkill(text: string, suggested: Skill[], cardSkills: Skill[])
   return best;
 }
 
+/** Fala pronta do NPC quando a IA não respondeu: o NPC nunca fica mudo. */
+const NPC_LINES: Record<Outcome, string[]> = {
+  critical: ['Tá bom, tá bom! Vocês me pegaram. Podem ir!', 'Nunca vi nada igual. Passem, seus malucos!'],
+  full: ['Hmpf. Justo. Vão logo antes que eu mude de ideia.', 'Tá certo, convenceram. Andem!'],
+  success: ['Hmm... quase. Mas eu ainda quero mais.', 'Tá, tá. Isso serve, mas não abusem.'],
+  cost: ['Passa, mas vai me pagar caro por isso.', 'Aceito. Mas isso vai ter troco!'],
+  fail: ['Isso não me convence. Tentem de novo!', 'Sério? É só isso que vocês têm?'],
+  disaster: ['HA! Que vergonha. Agora eu tô bravo de verdade!', 'Vocês são uma piada. Saiam da minha frente!'],
+};
+
 export function ruleBand(input: MasterInput, outcome: Outcome): MasterBand {
   const lines = (TEMPLATES[input.turn.sceneId] ?? TEMPLATES.ponte)[outcome];
-  const line = lines[(input.turn.n - 1) % lines.length];
+  const line = lines[(input.turn.n + input.turn.beat - 2) % lines.length];
+  const npc = input.scene.npc.name;
+  const bad = outcome === 'fail' || outcome === 'disaster';
   return {
-    narration: line.replaceAll('{hero}', input.winner.hero).replaceAll('{npc}', input.scene.npc.name),
-    npcLine: '',
+    narration: line.replaceAll('{hero}', input.winner.hero).replaceAll('{npc}', npc),
+    npcLine: NPC_LINES[outcome][(input.turn.n + input.turn.beat) % NPC_LINES[outcome].length],
     layers: {},
+    ...(bad ? { next: `${npc} cruza os braços, nada convencido. O que vocês tentam agora?` } : {}),
   };
 }
 

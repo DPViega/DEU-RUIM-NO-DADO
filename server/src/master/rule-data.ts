@@ -51,3 +51,12 @@ export const TEMPLATES: Record<string, Record<Outcome, string[]>> = {
     ],
   },
 };
+
+/** Outros locais: as mesmas falas, sem citar a ponte. */
+const neutral = (lines: string[]) => lines.map((l) => l
+  .replace('a ponte inteira aplaude', 'todo mundo em volta aplaude')
+  .replace('quase cai da ponte', 'quase cai sentado')
+  .replace('a ponte racha', 'tudo em volta desaba'));
+for (const loc of ['taverna', 'caverna', 'salao']) {
+  TEMPLATES[loc] = Object.fromEntries(Object.entries(TEMPLATES.ponte).map(([o, l]) => [o, neutral(l)])) as Record<Outcome, string[]>;
+}

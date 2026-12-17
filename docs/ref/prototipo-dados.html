@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rascunho · dados na TV</title>
+<style>
+  html,body{margin:0;height:100%;background:#071A3A;color:#F4E9D0;font:16px system-ui,sans-serif}
+  main{height:100%;display:grid;grid-template-rows:1fr auto}
+  canvas{width:100%;height:100%;object-fit:contain;image-rendering:pixelated;display:block;background:#071A3A}
+  nav{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;padding:10px}
+  button{font:600 16px system-ui;padding:10px 14px;border:3px solid #071A3A;background:#F4E9D0;color:#071A3A;cursor:pointer}
+  button:focus-visible{outline:3px solid #F28C28;outline-offset:2px}
+</style>
+</head>
+<body>
+<main>
+  <canvas id="c" width="320" height="180" aria-label="Mesa onde o dado rola"></canvas>
+  <nav>
+    <button data-r="d20">Rolar d20</button>
+    <button data-r="d20" data-v="20">d20 = 20 (crítico)</button>
+    <button data-r="d20" data-v="1">d20 = 1 (deu ruim)</button>
+    <button data-r="d100">Rolar d100 (evento caótico)</button>
+  </nav>
+</main>
+<script>
+// Rascunho: o servidor decide o número; a TV só anima até parar nele.
+const C = document.getElementById('c'), g = C.getContext('2d');
+const W = 320, H = 180;
+const P = { navy:'#071A3A', cream:'#F4E9D0', orange:'#F28C28', dark:'#B4561A', teal:'#2BB3A3', tealD:'#17796E', purple:'#8B5CF6', purpleD:'#5B34B8', dust:'#C9A37A' };
+let dice = [], parts = [], last = 0;
+// quadros recortados da folha gerada (faces sem número; o número vem por cima)
+const SPR = { d20: [], d10: [] };
+for (const k of ['d20', 'd10']) for (let i = 0; i < 8; i++) { const im = new Image(); im.src = `dados/${k}-${i}.png`; SPR[k].push(im); }
+
+function die(kind, value, x, y, vx, vy, col) {
+  return { kind, value, x, y, vx, vy, a: 0, va: (Math.random() < .5 ? -1 : 1) * (8 + Math.random() * 6), shown: 1, t: 0, done: false, pop: 0, col };
+}
+
+function roll(kind, forced) {
+  parts = [];
+  if (kind === 'd20') {
+    const v = forced ?? 1 + Math.floor(Math.random() * 20);
+    dice = [die('d20', v, 20, 150, 260 + Math.random() * 60, -170 - Math.random() * 60, [P.orange, P.dark])];
+  } else {
+    const v = Math.floor(Math.random() * 100); // 00..99
+    dice = [
+      die('d10t', Math.floor(v / 10) * 10, 24, 150, 250, -190, [P.teal, P.tealD]),
+      die('d10u', v % 10, 40, 160, 220, -150, [P.purple, P.purpleD]),
+    ];
+  }
+}
+
+function puff(x, y, n = 6, col = P.dust) {
+  for (let i = 0; i < n; i++) parts.push({ x, y, vx: (Math.random() - .5) * 60, vy: -Math.random() * 40, life: .5 + Math.random() * .3, col });
+}
+
+function step(dt) {
+  for (const d of dice) {
+    if (d.done) { d.pop = Math.max(0, d.pop - dt * 3); continue; }
+    d.t += dt;
+    d.vy += 420 * dt;                      // gravidade da "mesa" vista de frente
+    d.x += d.vx * dt; d.y += d.vy * dt; d.a += d.va * dt;
+    const r = 18;
+    if (d.x < r)      { d.x = r;     d.vx = Math.abs(d.vx) * .72; puff(d.x - r, d.y); }
+    if (d.x > W - r)  { d.x = W - r; d.vx = -Math.abs(d.vx) * .72; puff(d.x + r, d.y); }
+    if (d.y < r)      { d.y = r;     d.vy = Math.abs(d.vy) * .6; puff(d.x, d.y - r); }
+    if (d.y > H - 20 - r) {
+      d.y = H - 20 - r;
+      if (Math.abs(d.vy) > 40) puff(d.x, d.y + r, 5);
+      d.vy = -Math.abs(d.vy) * .55; d.vx *= .9; d.va *= .8;
+    }
+    // número "pisca" enquanto gira, mais devagar quando freia
+    const speed = Math.hypot(d.vx, d.vy);
+    if (Math.random() < Math.min(1, speed / 220)) d.shown = d.kind === 'd20' ? 1 + Math.floor(Math.random() * 20) : (d.kind === 'd10t' ? Math.floor(Math.random() * 10) * 10 : Math.floor(Math.random() * 10));
+    if (speed < 18 && d.y >= H - 20 - r - 1 || d.t > 3.2) {
+      d.done = true; d.shown = d.value; d.a = 0; d.pop = 1;
+      if (d.kind === 'd20' && d.value === 20) for (let i = 0; i < 14; i++) parts.push({ x: d.x, y: d.y, vx: (Math.random() - .5) * 120, vy: (Math.random() - .5) * 120, life: .9, col: P.cream, star: true });
+      if (d.kind === 'd20' && d.value === 1) puff(d.x, d.y - 10, 10, '#6B6B7A');
+      if (d.kind === 'd10u') for (let i = 0; i < 10; i++) parts.push({ x: d.x, y: d.y, vx: (Math.random() - .5) * 100, vy: (Math.random() - .5) * 100, life: .8, col: P.purple, star: true });
+    }
+  }
+  for (const p of parts) { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += p.star ? 0 : 80 * dt; p.life -= dt; }
+  parts = parts.filter(p => p.life > 0);
+}
+
+function poly(n, r, rot = 0) {
+  g.beginPath();
+  for (let i = 0; i < n; i++) { const t = rot + i * 2 * Math.PI / n; g.lineTo(Math.cos(t) * r, Math.sin(t) * r); }
+  g.closePath();
+}
+
+function drawDie(d) {
+  const s = (1 + d.pop * .35) * 0.42; // sprite 96px → ~40px na mesa de 320px
+  const frames = SPR[d.kind === 'd20' ? 'd20' : 'd10'];
+  const f = d.done ? 0 : Math.abs(Math.floor(d.a * 1.6)) % frames.length;
+  const im = frames[f];
+  g.save();
+  g.translate(Math.round(d.x), Math.round(d.y));
+  g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(-14, 16, 28, 4);           // sombra
+  g.save(); g.rotate(d.done ? 0 : d.a * .25); g.scale(s, s);
+  if (d.kind === 'd10u') g.filter = 'hue-rotate(90deg) saturate(1.3)';   // unidades: roxo
+  if (im.complete && im.naturalWidth) g.drawImage(im, -48, -48);
+  g.restore();
+  const txt = d.kind === 'd10t' ? String(d.shown).padStart(2, '0') : String(d.shown);
+  g.fillStyle = P.cream; g.font = `bold ${txt.length > 1 ? 10 : 12}px monospace`; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.strokeStyle = P.navy; g.lineWidth = 3; g.strokeText(txt, 0, 1); g.fillText(txt, 0, 1);
+  if (d.done && d.kind === 'd20' && d.value === 1) { g.strokeStyle = P.navy; g.lineWidth = 1.5; g.beginPath(); g.moveTo(-9, -14); g.lineTo(-4, -6); g.lineTo(-8, -1); g.stroke(); }
+  g.restore();
+}
+
+function draw() {
+  g.fillStyle = '#0E2A4F'; g.fillRect(0, 0, W, H);
+  g.fillStyle = '#123459'; g.fillRect(0, H - 20, W, 20);            // tampo da mesa
+  g.strokeStyle = P.navy; g.lineWidth = 4; g.strokeRect(2, 2, W - 4, H - 4); // bordas onde o dado bate
+  for (const d of dice) drawDie(d);
+  for (const p of parts) { g.globalAlpha = Math.max(0, p.life); g.fillStyle = p.col; g.fillRect(Math.round(p.x), Math.round(p.y), p.star ? 2 : 3, p.star ? 2 : 3); }
+  g.globalAlpha = 1;
+  if (dice.length && dice.every(d => d.done)) {
+    const total = dice[0].kind === 'd20' ? dice[0].value : dice[0].value + dice[1].value;
+    g.fillStyle = P.cream; g.font = 'bold 14px monospace'; g.textAlign = 'center';
+    g.fillText(dice[0].kind === 'd20' ? `d20 → ${total}` : `d100 → ${total === 0 ? 100 : total}`, W / 2, 20);
+  }
+}
+
+function loop(t) {
+  const dt = Math.min(.033, (t - last) / 1000 || 0); last = t;
+  step(dt); draw(); requestAnimationFrame(loop);
+}
+document.querySelectorAll('button').forEach(b => b.onclick = () => roll(b.dataset.r, b.dataset.v ? +b.dataset.v : undefined));
+requestAnimationFrame(loop);
+roll('d20');
+</script>
+</body>
+</html>
